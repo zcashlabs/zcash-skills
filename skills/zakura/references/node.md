@@ -90,7 +90,9 @@ Downstream projects pin exact versions and may alias packages (e.g. `zcash_keys 
 
 ## Sources
 
-Last verified: 2026-11-26 (install modes and sidecar tags).
+Last verified: 2026-12-09 (install modes, sidecar tags, release support windows).
 
 - `zakura-core/zakura` `README.md` (installer, Docker run, crates.io install)
 - `zakura-core/zakura` `docs/zcashd-compat.md` (mode table; "This release schedules Mainnet NU7 at height 3,543,405")
+- [Zakura v1.9.0 release notes](https://github.com/zakura-core/zakura/releases/tag/v1.9.0) (mandatory Mainnet halt) and [v1.9.1](https://github.com/zakura-core/zakura/releases/tag/v1.9.1)
+- [Zebra v7.3.0 release notes](https://github.com/ZcashFoundation/zebra/releases/tag/v7.3.0) (support-end block)

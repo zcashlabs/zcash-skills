@@ -15,6 +15,7 @@ For deployment, load [install paths](references/node.md#install-and-run); for le
 2. Identify which RPC surface the consumer needs. Modern gRPC/JSON-RPC is served by the node and indexers; legacy `zcashd` wallet RPCs exist only under zcashd-compat (a supervised or externally managed `zcashd` P2P sidecar — Zakura is the network-facing node, zcashd talks only to it).
 3. Check pruning and snapshot assumptions before promising historical data. A pruned node keeps configurable retention, not full history; a snapshot skips independent verification of its bootstrap range. Establish size and speed from a versioned source and the measured workload before quoting them.
 4. Keep feature maturity honest: P2P v2 (QUIC/iroh-based transport, mempool aggregation aimed at Project Tachyon) is experimental, off by default on Mainnet, and has known DoS risks.
+5. Do not pin a Mainnet node release in a long-lived deployment. Zebra and Zakura releases each name an end-of-support block, about one to two weeks after the release in the Zebra 7.x and Zakura 1.9.x lines, and Zakura 1.9.0 and later halt Mainnet nodes after theirs with no opt-out. Read the release notes for the support-end block before recommending a version. The image THS pins is for Regtest and says nothing about which release is safe on Mainnet.
 
 ## Boundaries that matter
 
