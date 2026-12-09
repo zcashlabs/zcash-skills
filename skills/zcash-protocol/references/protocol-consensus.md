@@ -53,6 +53,30 @@ Deployed changes:
 
 **Rehearsing NU7 on Regtest.** Mainnet and Testnet are already past the boundary, so Regtest is where to exercise it. Run a Zakura (or Zebra) Regtest with NU7 assigned a deferred activation height — in the node config's `[network]` section, `testnet_parameters.activation_heights` is keyed by upgrade name (THS's generated `zakurad.toml` shows the pattern: `[network.testnet_parameters.activation_heights]` with `"NU6.3" = 1` etc.). That legacy key is still accepted on current Zebra/Zakura; the newer spelling is `network = { params = { activation_heights = { NU7 = H } } }` inside `[network]`. Mine up to `H-1`, build transactions under the old rules, cross `H`, then exercise: v4 rejection, pre-signed v5/v6 txs failing on branch ID, the new spacing under `generate`/`pow` behavior if the regtest controls difficulty, and expiry deltas in your wallet layer. In THS specifically the wallet's `regtest_network()` must mirror the node's activation heights (`nu7: Some(H)`; THS v0.5.0 takes `H` from `ths start --nu7-height`) or wallet and node disagree about which rules apply — keep both sides in sync, that's a real failure mode, not a hypothetical.
 
+## NU8 and post-quantum work (planned, not live)
+
+As of 2026-12-09, NU8 is neither scheduled nor deployed, and the settled Mainnet upgrade is still NU7. [ZIP 280](https://zips.z.cash/zip-0280), "Deployment of the NU8 Network Upgrade", is a Draft created on 2026-12-04, and its activation heights for Testnet and Mainnet both read "To be determined". The draft gives consensus branch ID `0x42E13092` and minimum network protocol versions 170200 (Testnet) and 170210 (Mainnet), and describes NU8 as limited to immediate post-quantum mitigations. The [zcash/pqzcash](https://github.com/zcash/pqzcash) coordination repository lists agreeing NU8 target windows as open work in [issue 31](https://github.com/zcash/pqzcash/issues/31) and calls them scheduling windows, not consensus activation heights. Every value in this section can change before ZIP 280 is Final.
+
+ZIP 280 names these changes, all Drafts unless noted:
+
+- [ZIP 248](https://zips.z.cash/zip-0248), an extensible v7 transaction format. v5 and v6 transactions stay valid, and NU8 nodes must accept all three formats.
+- [ZIP 219](https://zips.z.cash/zip-0219): from NU8, no new value may enter the Sapling pool. Value can still leave it or move between Sapling notes, and coinbase transactions may not contain Sapling outputs. It is the Sapling counterpart of ZIP 2006 for Orchard.
+- Post-quantum transparent spending: ZIP 273 (protocol), ZIP 274 (Bonsai, a hash-based signature scheme) and ZIP 333 (key and address derivation). On 2026-12-09 these exist only as open pull requests to zcash/zips, [#1518](https://github.com/zcash/zips/pull/1518), [#1520](https://github.com/zcash/zips/pull/1520) and [#1521](https://github.com/zcash/zips/pull/1521), and are not in the ZIP index. Draft ZIP 273 also proposes a new Unified Address receiver for these outputs.
+- [ZIP 233](https://zips.z.cash/zip-0233), [ZIP 2002](https://zips.z.cash/zip-2002) (explicit fees) and [ZIP 1018](https://zips.z.cash/zip-1018) (a dev-fund lockbox, a funding proposal rather than a protocol-security change).
+
+Post-quantum status:
+
+- **Live:** [ZIP 2005](https://zips.z.cash/zip-2005) (Final), quantum-recoverable note plaintexts in the Ironwood pool from NU6.3. The ZIP says it does not by itself make the protocol secure against quantum adversaries. It prepares a Recovery Protocol that would be used if the existing shielded protocols had to be disabled.
+- **Planned, not live:** the NU8 items above. Until a Final ZIP and a Mainnet activation exist, transparent funds are still spent with ECDSA signatures, as the ZIP 273 draft itself states.
+- **Research only:** designs for post-quantum shielded protocols are collected in [zcash/pqzcash](https://github.com/zcash/pqzcash), whose README says no decision has been taken to adopt any of them.
+
+What to do with this:
+
+- Describe NU8 and the post-quantum transparent ZIPs as planned. Do not say Zcash is quantum-safe, and do not quote an NU8 activation date or height.
+- Do not hard-code the NU8 branch ID, heights, the v7 layout or the post-quantum encodings in shipped code. The ZIPs are Drafts and byte layouts can change. Read them from the Final ZIP and from the pinned node's network parameters.
+- Code that parses transactions should be ready for v7 before NU8 reaches Mainnet.
+- Block spacing stays 25 seconds. [ZIP 223](https://zips.z.cash/zip-0223) (Draft) proposes 20 seconds, and ZIP 280 does not list it.
+
 ## Trace the implementation
 
 For parsing, serialization, sighash, commitments, proof verification, or network-upgrade activation, find the exact production caller and the representation it validates. Determine whether a decoder rejects malformed bytes before semantic checks, whether canonical encodings are required, and which feature gates or upgrade branches are reachable at `H`. Check both accepted and rejected boundary cases. A consensus change needs a rule-level oracle, not only a wallet send test.
@@ -90,10 +114,14 @@ For a network-upgrade test, take the activated height `H` from the selected netw
 
 ## Sources
 
-Last verified: 2026-11-26.
+Last verified: 2026-12-09.
 
 - [ZIP 259](https://zips.z.cash/zip-0259) (Final): NU7 constants, Mainnet 3543405, Testnet 4465026, `NSM_REISSUANCE_HEIGHT`
 - [zcash/zips README.rst](https://github.com/zcash/zips/blob/main/README.rst): "Settled Mainnet Network Upgrade" (NU7, November 6, 2026, 02:34 UTC)
 - [ZIP 2003](https://zips.z.cash/zip-2003) (Final), [ZIP 218](https://zips.z.cash/zip-0218) (Final), [ZIP 258](https://zips.z.cash/zip-0258) (Final)
 - [zcashd end-of-life notice](https://zcash.github.io/zcash/user/end-of-life.html): halt at block 3417100
 - THS `crates/ths-server/src/network.rs` and `CHANGELOG.md` v0.5.0 (`--nu7-height`)
+- [ZIP 280](https://zips.z.cash/zip-0280) (Draft): NU8 deployment, activation heights "To be determined"
+- [ZIP 2005](https://zips.z.cash/zip-2005) (Final), [ZIP 219](https://zips.z.cash/zip-0219) (Draft), [ZIP 248](https://zips.z.cash/zip-0248) (Draft), [ZIP 223](https://zips.z.cash/zip-0223) (Draft)
+- zcash/zips pull requests [#1518](https://github.com/zcash/zips/pull/1518), [#1520](https://github.com/zcash/zips/pull/1520), [#1521](https://github.com/zcash/zips/pull/1521) (ZIP 273, 274, 333 drafts)
+- [zcash/pqzcash](https://github.com/zcash/pqzcash) README and [issue 31](https://github.com/zcash/pqzcash/issues/31)
