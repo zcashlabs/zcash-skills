@@ -10,20 +10,24 @@ file whose match text differs from `value`.
 
 | Fact | Value | Verified | Source |
 | --- | --- | --- | --- |
-| Current deployed upgrade | NU7 (settled on Mainnet; activated at height 3,543,405 on 2026-11-06 02:34 UTC) | 2026-11-26 | [zcash/zips README.rst](https://github.com/zcash/zips/blob/main/README.rst) "Settled Mainnet Network Upgrade", [ZIP 259](https://zips.z.cash/zip-0259) |
-| NU7 status | Final; activation heights Testnet 4,465,026, Mainnet 3,543,405; `NSM_REISSUANCE_HEIGHT` Testnet 7,305,222, Mainnet 8,939,664 | 2026-11-26 | [ZIP 259](https://zips.z.cash/zip-0259) |
-| NU7 transaction versions / Sprout | v4 invalid from NU7, v5 and v6 valid; Sprout funds unspendable (not burned; "may never be re-enabled") | 2026-11-26 | [ZIP 2003](https://zips.z.cash/zip-2003), ZIP 259 |
+| Current deployed upgrade | NU7 (settled on Mainnet; activated at height 3,543,405 on 2026-11-06 02:34 UTC) | 2026-12-09 | [zcash/zips README.rst](https://github.com/zcash/zips/blob/main/README.rst) "Settled Mainnet Network Upgrade", [ZIP 259](https://zips.z.cash/zip-0259) |
+| NU7 status | Final; activation heights Testnet 4,465,026, Mainnet 3,543,405; `NSM_REISSUANCE_HEIGHT` Testnet 7,305,222, Mainnet 8,939,664 | 2026-12-09 | [ZIP 259](https://zips.z.cash/zip-0259) |
+| NU8 status | Not scheduled or deployed. ZIP 280 (Deployment of the NU8 Network Upgrade) is Draft, created 2026-12-04; activation heights Testnet and Mainnet "To be determined"; draft consensus branch ID `0x42E13092`; draft min network protocol version Testnet `170200` / Mainnet `170210`; v7 transactions (ZIP 248, Draft) added, v5 and v6 stay valid | 2026-12-09 | [ZIP 280](https://zips.z.cash/zip-0280) |
+| NU8 contents (all Draft) | ZIP 219 (no new value into Sapling), ZIP 248 (v7 format), ZIP 233, ZIP 2002, ZIP 1018. Post-quantum transparent ZIPs 273, 274 and 333 are open pull requests zcash/zips#1518, #1520, #1521, not yet in the ZIP index | 2026-12-09 | [ZIP 280](https://zips.z.cash/zip-0280), [ZIP 219](https://zips.z.cash/zip-0219), [PR 1518](https://github.com/zcash/zips/pull/1518), [PR 1520](https://github.com/zcash/zips/pull/1520), [PR 1521](https://github.com/zcash/zips/pull/1521) |
+| Ironwood quantum recoverability | ZIP 2005 Final; live with the Ironwood pool since NU6.3; does not by itself make Zcash quantum secure | 2026-12-09 | [ZIP 2005](https://zips.z.cash/zip-2005) |
+| ZIP 223 (20-second blocks) | Draft; block spacing stays 25 s (ZIP 218) | 2026-12-09 | [ZIP 223](https://zips.z.cash/zip-0223) |
+| NU7 transaction versions / Sprout | v4 invalid from NU7, v5 and v6 valid; Sprout funds unspendable (not burned; "may never be re-enabled") | 2026-12-09 | [ZIP 2003](https://zips.z.cash/zip-2003), ZIP 259 |
 | NU7 consensus branch ID | `0x77190AD9` | 2026-11-26 | ZIP 259 |
 | NU7 min network protocol version | Testnet `170180` / Mainnet `170190` | 2026-11-26 | ZIP 259 |
 | NU7 block spacing / shielded action limits | 25 s; global 330, Orchard 330, Ironwood 330, Sapling 300 I/O, Sprout 0 | 2026-11-26 | [ZIP 218](https://zips.z.cash/zip-0218) (Final) |
 | NU7 default expiry delta guidance | 120 blocks (was 40; ~50 min wall-clock) — non-consensus | 2026-11-26 | ZIP 218 |
-| NU6.3 activation heights | Mainnet 3,428,143; Testnet 4,134,000 | 2026-11-26 | ZIP 258 (Final) |
+| NU6.3 activation heights | Mainnet 3,428,143; Testnet 4,134,000 | 2026-12-09 | ZIP 258 (Final) |
 | NU6.3 consensus branch ID | `0x37A5165B` | 2026-11-26 | ZIP 258 |
 | NU6.3 min network protocol version | `170160` (both networks — last shared value; ZIP 204 requires distinct from NU7) | 2026-11-26 | ZIP 258 |
-| ZIP 316 (Unified Addresses) | Revision 0 active; Revision 1 withdrawn; Revision 2 draft | 2026-11-26 | [ZIP 316](https://zips.z.cash/zip-0316) |
-| ZIP 317 (conventional fee) | Rev 0 active; Rev 1 (Ironwood contribution) active, enacted at NU6.3; Rev 2 Proposed (ZIP 2009: `marginal_fee` 5,000 → 1,000, `weight_ratio_cap` 4 → 10) | 2026-11-26 | [ZIP 317](https://zips.z.cash/zip-0317) |
-| ZIP 320 (TEX addresses) | Active; `tex`/`textest` HRP, Bech32m P2PKH re-encode | 2026-11-26 | [ZIP 320](https://zips.z.cash/zip-0320) |
-| ZIP 321 (payment URIs) | Active | 2026-11-26 | [ZIP 321](https://zips.z.cash/zip-0321) |
+| ZIP 316 (Unified Addresses) | Revision 0 active; Revision 1 withdrawn; Revision 2 draft | 2026-12-09 | [ZIP 316](https://zips.z.cash/zip-0316) |
+| ZIP 317 (conventional fee) | Rev 0 active; Rev 1 (Ironwood contribution) active, enacted at NU6.3; Rev 2 Proposed (ZIP 2009: `marginal_fee` 5,000 → 1,000, `weight_ratio_cap` 4 → 10) | 2026-12-09 | [ZIP 317](https://zips.z.cash/zip-0317) |
+| ZIP 320 (TEX addresses) | Active; `tex`/`textest` HRP, Bech32m P2PKH re-encode | 2026-12-09 | [ZIP 320](https://zips.z.cash/zip-0320) |
+| ZIP 321 (payment URIs) | Active | 2026-12-09 | [ZIP 321](https://zips.z.cash/zip-0321) |
 
 ## Thus Spoke Zakura (`zcashlabs/thus-spoke-zakura`)
 
@@ -53,9 +57,9 @@ file whose match text differs from `value`.
 
 | Fact | Value | Verified | Source |
 | --- | --- | --- | --- |
-| Package | `@zcashlabs/zcash.js` version `0.1.4` | 2026-11-26 | `package.json`, npm `latest` |
-| Node engine | `22.23.4` (exact pin; Brotli security update) | 2026-11-26 | `package.json` `engines`, `CHANGELOG.md` |
-| Bundled consensus | `zcash_protocol` `0.10.6` through NU6.3; presets carry genesis + activation through NU7 (mainnet 3543405, testnet 4465026) as version-2 documents | 2026-11-26 | `docs/api/networks-amounts.md` |
+| Package | `@zcashlabs/zcash.js` npm `latest` `0.1.3`; npm `next` `1.0.0-rc.1`; no `0.1.4` was published | 2026-12-09 | npm dist-tags, GitHub releases v0.1.3 and v1.0.0-rc.1 |
+| Node engine | `22.23.4` at `0.1.3` (exact pin); `^22.23.4 \|\| ^24.22.1 \|\| >=26.12.1` at `1.0.0-rc.1` | 2026-12-09 | `package.json` `engines`, `CHANGELOG.md` |
+| Bundled consensus | `zcash_protocol` `0.10.6` through NU6.3; `1.0.0-rc.1` presets carry genesis + activation through NU7 (mainnet 3543405, testnet 4465026) as version-2 documents; `0.1.3` presets leave NU7 inactive | 2026-12-09 | `docs/api/networks-amounts.md` |
 
 ## Sprout→Sapling migration tool (zcashd docs, historical)
 
@@ -153,7 +157,7 @@ extract: ^pub\(crate\) async fn (payment_confirmation_loop)\(
 id: zakura-image
 value: zakuracore/zakura:1.7.0
 pattern: zakuracore/zakura:[0-9a-zA-Z.\-]+
-verified: 2026-11-26
+verified: 2026-12-09
 source: crates/ths-cli/src/runtime/images.rs (ZAKURA_IMAGE)
 upstream: https://raw.githubusercontent.com/zcashlabs/thus-spoke-zakura/main/crates/ths-cli/src/runtime/images.rs
 extract: const ZAKURA_IMAGE: &str = "([^"]+)"
@@ -173,7 +177,7 @@ extract: ^channel = "([^"]+)"
 id: nu7-testnet-height
 value: 4,465,026
 pattern: 4,?465,?026|NU7[^\n]{0,40}Testnet[^\n]{0,40}[0-9][0-9,]{5,}[0-9]
-verified: 2026-11-26
+verified: 2026-12-09
 source: ZIP 259
 upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0259.md
 extract: ^ACTIVATION_HEIGHT \(NU7\)\n: Testnet: ([0-9]+)
@@ -183,7 +187,7 @@ extract: ^ACTIVATION_HEIGHT \(NU7\)\n: Testnet: ([0-9]+)
 id: nu7-mainnet-height
 value: 3,543,405
 pattern: 3,?543,?405|NU7[^\n]{0,40}Mainnet[^\n]{0,40}height[^\n]{0,4}[0-9][0-9,]{5,}[0-9]
-verified: 2026-11-26
+verified: 2026-12-09
 source: ZIP 259 (Final); zcash/zips README.rst "Settled Mainnet Network Upgrade"
 upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0259.md
 extract: ^ACTIVATION_HEIGHT \(NU7\)\n: Testnet: [0-9]+\n: Mainnet: ([0-9]+)
@@ -193,7 +197,7 @@ extract: ^ACTIVATION_HEIGHT \(NU7\)\n: Testnet: [0-9]+\n: Mainnet: ([0-9]+)
 id: nu7-branch-id
 value: 0x77190AD9
 pattern: 0x77190AD9
-verified: 2026-11-26
+verified: 2026-12-09
 source: ZIP 259
 upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0259.md
 extract: ^CONSENSUS_BRANCH_ID\n: `?(0x[0-9A-Fa-f]{8})
@@ -203,7 +207,7 @@ extract: ^CONSENSUS_BRANCH_ID\n: `?(0x[0-9A-Fa-f]{8})
 id: nu63-branch-id
 value: 0x37A5165B
 pattern: 0x37A5165B
-verified: 2026-11-26
+verified: 2026-12-09
 source: ZIP 258
 upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0258.md
 extract: ^CONSENSUS_BRANCH_ID\n: `?(0x[0-9A-Fa-f]{8})
@@ -212,16 +216,56 @@ extract: ^CONSENSUS_BRANCH_ID\n: `?(0x[0-9A-Fa-f]{8})
 ```facts
 id: nu63-mainnet-height
 value: 3,428,143
-verified: 2026-11-26
+verified: 2026-12-09
 source: ZIP 258
 upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0258.md
 extract: ^ACTIVATION_HEIGHT \(NU6\.3\)\n: Testnet: [0-9]+\n: Mainnet: ([0-9]+)
+```
+```facts
+id: nu8-zip280-status
+value: Draft
+verified: 2026-12-09
+source: ZIP 280 Status line
+upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0280.md
+extract: ^\s*Status:\s*(\S+)
+```
+```facts
+id: nu8-mainnet-height
+value: To be determined.
+verified: 2026-12-09
+source: ZIP 280 ACTIVATION_HEIGHT (NU8); the value must change to a number when the ZIP assigns heights
+upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0280.md
+extract: ^ACTIVATION_HEIGHT \(NU8\)\n: Testnet: [^\n]*\n: Mainnet: ([^\n]*)
+```
+```facts
+id: nu8-testnet-height
+value: To be determined.
+verified: 2026-12-09
+source: ZIP 280 ACTIVATION_HEIGHT (NU8)
+upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0280.md
+extract: ^ACTIVATION_HEIGHT \(NU8\)\n: Testnet: ([^\n]*)
+```
+```facts
+id: nu8-branch-id
+value: 0x42E13092
+verified: 2026-12-09
+source: ZIP 280 CONSENSUS_BRANCH_ID (Draft)
+upstream: https://raw.githubusercontent.com/zcash/zips/main/zips/zip-0280.md
+extract: ^CONSENSUS_BRANCH_ID\n: `?(0[xX][0-9A-Fa-f]{8})
+```
+```facts
+id: nu8-not-live
+kind: forbid
+negation: true
+pattern: (?i)\bNU8\b[^\n.;]{0,40}\b(?:is|has been|was)\s+(?:live|activated|deployed|scheduled)\b|\bNU8\b[^\n.;]{0,20}\bactivat(?:ed|es)\s+(?:at|on)\b
+verified: 2026-12-09
+source: ZIP 280 is a Draft with activation heights "To be determined"; NU8 is not live or scheduled
 ```
 
 ```facts
 id: ths-workspace-version
 value: 0.5.0
-verified: 2026-11-26
+verified: 2026-12-09
 source: Cargo.toml ([workspace.package])
 upstream: https://raw.githubusercontent.com/zcashlabs/thus-spoke-zakura/main/Cargo.toml
 extract: ^\[workspace\.package\]\n(?:.*\n)*?version = "([^"]+)"
@@ -272,22 +316,18 @@ extract: bs58check\.decode\('([^']+)'\)
 
 ```facts
 id: zcashjs-version
-value: 0.1.4
-pattern: zcashjs.{0,3}v?[0-9]+\.[0-9]+\.[0-9]+
-verified: 2026-11-26
-source: package.json + npm `latest` — @zcashlabs/zcash.js published version
-upstream: https://raw.githubusercontent.com/zcashlabs/zcashjs/main/package.json
-extract: "version":\s*"([0-9]+\.[0-9]+\.[0-9]+)"
+value: 0.1.3
+pattern: zcashjs.{0,3}v?0\.1\.[0-9]+
+verified: 2026-12-09
+source: npm dist-tag latest (no allowed oracle host); GitHub release v0.1.3
 ```
 
 ```facts
 id: zcashjs-node-engine
 value: 22.23.4
 pattern: [Nn]ode.{0,10}22\.23\.[0-9]+
-verified: 2026-11-26
-source: package.json `engines.node` exact pin + CHANGELOG (Brotli security update)
-upstream: https://raw.githubusercontent.com/zcashlabs/zcashjs/main/package.json
-extract: "node":\s*"([0-9]+\.[0-9]+\.[0-9]+)"
+verified: 2026-12-09
+source: package.json at tag v0.1.3
 ```
 
 ```facts

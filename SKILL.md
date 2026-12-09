@@ -9,8 +9,9 @@ You are probably wrong about Zcash's current state. `zcashd` is deprecated and
 halted before NU6.3, ECC's Zcash team is now ZODL, Orchard is sealed (spend-only
 since NU6.3), shielded funds land in the **Ironwood** pool, and NU7 is live on
 Mainnet (height 3,543,405, 2026-11-06): 25-second blocks, only v5 and v6
-transactions, and Sprout funds unspendable. This file routes you to the
-correction you need.
+transactions, and Sprout funds unspendable. NU8, planned next, is a Draft ZIP
+with no activation height, so its post-quantum changes are not live. This file
+routes you to the correction you need.
 
 ---
 

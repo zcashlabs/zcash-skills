@@ -7,6 +7,8 @@ description: Use when building, reviewing, or debugging JavaScript or TypeScript
 
 Identify the installed package version and platform (Node vs browser) before asserting behavior. The public surface is the release's `src/index.ts`, and the docs under `docs/api/` describe it — cite the tag, not memory. The package is an experimental prerelease; qualifying a claim means finding it in the current release, not in plans under `docs/planning` or `docs/research`.
 
+Mainnet is past NU7, and the npm `latest` release (`0.1.3`) ships presets that leave NU7 inactive, so check the installed version against [install and runtime](references/zcashjs.md#install-and-runtime) before advising an install.
+
 Choose the client first: `createPublicClient` for JSON-RPC reads, `createLightClient` for lightwallet queries/streams, `createWalletClient` for local accounts, scanning, proposals, signing, and submission. Public and light clients never open a wallet; a wallet's queries read its own scanned state, not the chain.
 
 Load [the SDK map](references/zcashjs.md) for the API surface and defaults, [storage and platforms](references/zcashjs.md#storage-and-platforms) before opening a wallet anywhere but Linux, [the payment flow](references/zcashjs.md#propose-send-shield-and-recover) for propose/send/shield/recovery, and [limits and security](references/zcashjs.md#limits-and-security) before promising a capability or handling secrets.
