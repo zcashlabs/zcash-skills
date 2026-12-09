@@ -1,6 +1,6 @@
 # Zcash JS (`@zcashlabs/zcash.js`)
 
-Map checked against zcashjs `v0.1.4` on 2026-11-26 for install, defaults, networks, storage, and limits; other rows were written at `0.1.1` (`de75201`, 2026-10-26). The package is an experimental prerelease: re-resolve every symbol and default below against the installed version's `src/index.ts`, `src/types.ts`, and `docs/api/` before asserting it. Anything under `docs/planning/` or `docs/research/` is a plan, not shipped API.
+Map checked on 2026-12-09 against zcashjs at the `v0.1.3` tag (npm `latest`) and the `v1.0.0-rc.1` tag (npm `next`) for install, defaults, networks, storage, and limits; other rows were written at `0.1.1` (`de75201`, 2026-10-26). No `0.1.4` was published: its changelog entries shipped in `1.0.0-rc.1`. The package is an experimental prerelease: re-resolve every symbol and default below against the installed version's `src/index.ts`, `src/types.ts`, and `docs/api/` before asserting it. Anything under `docs/planning/` or `docs/research/` is a plan, not shipped API.
 
 ## Where behavior lives
 
@@ -25,9 +25,10 @@ The [API reference](https://zcashlabs.github.io/zcashjs/api/reference.html) grou
 
 ## Install and runtime
 
-- `npm install @zcashlabs/zcash.js` — engine-pinned to Node `22.23.4` (`package.json` `engines`; pinned since 0.1.1 for the Brotli security update). ESM only (`"type": "module"`); TypeScript projects use `"module": "NodeNext"`.
-- One package carries the wallet engine, workers, and local proving assets — no separate runtime package, Rust toolchain, or post-install download.
+- `npm install @zcashlabs/zcash.js` installs `0.1.3` (npm `latest`), engine-pinned to Node `22.23.4` (`package.json` `engines`; pinned since 0.1.1 for the Brotli security update). `npm install @zcashlabs/zcash.js@next` installs `1.0.0-rc.1`, whose `engines.node` is `^22.23.4 || ^24.22.1 || >=26.12.1`. ESM only (`"type": "module"`); TypeScript projects use `"module": "NodeNext"`.
+- At `0.1.3`, one package carries the wallet engine, workers, and local proving assets, with no separate runtime package, Rust toolchain, or post-install download. At `1.0.0-rc.1` this is the Node and browser baseline; React Native uses `@zcashlabs/zcash.js-native` and voting uses `@zcashlabs/zcash.js-voting`.
 - It is an **experimental prerelease**: assume any specific behavior below drifted until checked.
+- `1.0.0-rc.1` (npm `next`, 2026-12-01) is a release candidate. It adds the `@zcashlabs/zcash.js-native` package for React Native and the `@zcashlabs/zcash.js-voting` package, and changes some error codes (for example a damaged wallet file is `STORAGE_ERROR`, not `MIGRATION_REQUIRED`). Stored wallets created with a pre-NU7 preset fail to open with `NETWORK_MISMATCH` and must be restored from the mnemonic. The `main` branch is `1.0.0-rc.2` and unreleased, so do not advise installs from it.
 
 ## Storage and platforms
 
@@ -44,10 +45,10 @@ The [API reference](https://zcashlabs.github.io/zcashjs/api/reference.html) grou
 
 ## Clients and transports
 
-- **Networks:** `defineNetwork()` selects mainnet; `'testnet'` explicit. Presets carry genesis hash + activation schedule through NU7 (mainnet 3543405, testnet 4465026) as version-2 parameter documents since 0.1.4; upgrades through NU6.3 match bundled `zcash_protocol` 0.10.6, which leaves NU7 unset. A wallet database created with an earlier preset fails to open with `NETWORK_MISMATCH` (see `CHANGELOG.md`). Mismatch fails rather than switching chains. Custom networks call `defineNetwork({ identity, genesisHash, ...encodeNetworkParameters(params) })` — `encoding` plus every activation height Overwinter→Nu6_3, nondecreasing or `null`, all required; an explicit `Nu7` field selects version 2 of the document. `readGenesisHash(transport)` discovers genesis only — it does not authenticate the endpoint; for a known chain, supply the configured hash.
+- **Networks:** `defineNetwork()` selects mainnet; `'testnet'` explicit. Presets carry genesis hash + activation schedule through NU7 (mainnet 3543405, testnet 4465026) as version-2 parameter documents in `1.0.0-rc.1` (the changelog lists this change under `0.1.4`, which was never published). The `0.1.3` presets leave NU7 inactive, and a preset wallet or light client then fails with `NETWORK_MISMATCH` against any server past NU7 activation, so for Mainnet use `1.0.0-rc.1` or pass an explicit network document that includes `Nu7`; upgrades through NU6.3 match bundled `zcash_protocol` 0.10.6, which leaves NU7 unset. A wallet database created with an earlier preset fails to open with `NETWORK_MISMATCH` (see `CHANGELOG.md`). Mismatch fails rather than switching chains. Custom networks call `defineNetwork({ identity, genesisHash, ...encodeNetworkParameters(params) })`, with `encoding` plus every activation height Overwinter→Nu6_3, nondecreasing or `null`, all required; an explicit `Nu7` field selects version 2 of the document. `readGenesisHash(transport)` discovers genesis only; it does not authenticate the endpoint; for a known chain, supply the configured hash.
 - **Amounts/IDs:** `parseZec`/`formatZec` keep bigint zatoshis (1 ZEC = 10⁸); `txId`/`blockHash` validate display-order hex; `accountIndex`/`diversifierIndex` are typed validators. Pool names are `transparent`, `sapling`, `ironwood` — `orchard` is not selectable.
 - **Public client:** `createPublicClient(rpcUrl)` (30 s/attempt, two read attempts 500 ms apart, 4 MiB, label `public-rpc`) for `getTip`, `getBlock`/`getBlockHeader` (exactly one of `{height}`/`{hash}`), `getTransaction`, `getTransactionStatus`, `getUtxos` (transparent), tree/subtree reads, `watchTransaction`/`waitForTransaction`, `broadcastTransaction`. Credential-bearing URLs are rejected — use the `headers` callback.
-- **Light client:** `createLightClient(endpoint, { network })` — lazy handshake validating chain label, Sapling height, branch ID, genesis, protocol revision. Node gets native gRPC; browsers need gRPC-Web + CORS. Regtest accepts `regtest` or the BIP70 `test` label Zakura/Zaino send. Streams (`streamCompactBlocks`, `streamAddressTransactions`, `streamMempool`) are inclusive ranges; stop a long one with an `AbortController` or `break` the loop — never pull the same iterator concurrently.
+- **Light client:** `createLightClient(endpoint, { network })`: lazy handshake validating chain label, Sapling height, branch ID, genesis, protocol revision. Node gets native gRPC; browsers need gRPC-Web + CORS. Regtest accepts `regtest` or the BIP70 `test` label Zakura/Zaino send. React Native in `1.0.0-rc.1` also uses gRPC-Web, and streams need a streaming `fetch` implementation. Streams (`streamCompactBlocks`, `streamAddressTransactions`, `streamMempool`) are inclusive ranges; stop a long one with an `AbortController` or `break` the loop; never pull the same iterator concurrently.
 - **Transports:** `httpTransport(url, overrides)` is the JSON-RPC transport factory (renamed from `http`); `grpc(endpoint, opts)` is the lightwallet factory — native gRPC on Node, gRPC-Web in browsers. `@zcashlabs/zcash.js/grpc-node` additionally exports `createGrpcNodeTransport` for explicit Node byte-transport use.
 - **Status vocabulary:** tx status `notSeen|mempool|mined|offMainChain|unknown`; broadcast outcome `acknowledged|rejected|unknown`. `unknown` means the source cannot establish the result — it is neither success nor failure.
 - `createZcashClient({ public, light, wallet })` groups existing same-network clients without new state.
@@ -78,7 +79,7 @@ The [API reference](https://zcashlabs.github.io/zcashjs/api/reference.html) grou
 
 ## Limits and security
 
-Explicitly unqualified or absent at v0.1.4 — check `platforms.md` before promising: persistent storage outside Linux; historical database migration; the complete live-browser send/receive round trip; managed artifact hosting; a persistent secret vault; a database backup API; remote proving; hardware signer integration. Node filesystem storage can be encrypted at rest with an application-supplied key; OPFS and memory storage are not encrypted (`platforms.md`). There is a documented closed-wallet `flock` backup procedure on Linux only (`operations.md`).
+Explicitly unqualified or absent at v0.1.3 and v1.0.0-rc.1, so check `platforms.md` at your installed tag before promising: persistent storage outside Linux; historical database migration; the complete live-browser send/receive round trip; managed artifact hosting; a persistent secret vault; a database backup API; remote proving; hardware signer integration. Node filesystem storage can be encrypted at rest with an application-supplied key; OPFS and memory storage are not encrypted (`platforms.md`). React Native persistent storage (`native-filesystem`, rc.1 only) is a supported storage item, but live testnet sync and send on a device are not yet qualified. There is a documented closed-wallet `flock` backup procedure on Linux only (`operations.md`).
 
 Privacy posture: keep secrets out of URLs (rejected anyway), logs, telemetry, and browser bundles. Viewing keys, memos, PCZTs, and operation records are sensitive even when they can't spend. Address/UTXO lookups and broadcasts disclose interest to the endpoint; online recovery queries recorded transactions. Default UAs expose all supported receivers including transparent — request shielded receivers explicitly where linking matters. Exported PCZTs are sensitive data.
 
@@ -92,8 +93,8 @@ Privacy posture: keep secrets out of URLs (rejected anyway), logs, telemetry, an
 
 ## Sources
 
-Last verified: 2026-11-26.
+Last verified: 2026-12-09.
 
-- zcashjs `package.json` (version 0.1.4, `engines.node` 22.23.4), `CHANGELOG.md` 0.1.4
-- `docs/api/networks-amounts.md`: "activation schedules through NU7 (mainnet 3543405, testnet 4465026)"
+- zcashjs `package.json` at `v0.1.3` (version 0.1.3, `engines.node` 22.23.4) and `v1.0.0-rc.1` (`engines.node` ^22.23.4 || ^24.22.1 || >=26.12.1), `CHANGELOG.md` `1.0.0-rc.1` and `0.1.4` sections
+- `docs/api/networks-amounts.md` at `v1.0.0-rc.1`: "activation schedules through NU7 (mainnet 3543405, testnet 4465026)"; at `v0.1.3` the presets include schedules through NU6.3 and leave NU7 inactive
 - `docs/api/wallet-runtime.md` "Defaults", `docs/api/platforms.md`
