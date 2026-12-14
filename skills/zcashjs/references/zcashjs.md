@@ -1,6 +1,6 @@
 # Zcash JS (`@zcashlabs/zcash.js`)
 
-Map checked on 2026-12-09 against zcashjs at the `v0.1.3` tag (npm `latest`) and the `v1.0.0-rc.1` tag (npm `next`) for install, defaults, networks, storage, and limits; other rows were written at `0.1.1` (`de75201`, 2026-10-26). No `0.1.4` was published: its changelog entries shipped in `1.0.0-rc.1`. The package is an experimental prerelease: re-resolve every symbol and default below against the installed version's `src/index.ts`, `src/types.ts`, and `docs/api/` before asserting it. Anything under `docs/planning/` or `docs/research/` is a plan, not shipped API.
+Map checked on 2026-12-14 against zcashjs `v2.0.0`, the current npm `latest`, for install, networks, storage, payments, platforms, and upgrade behavior. npm `next` still points at the older `1.0.0-rc.1`; do not install it for new work. No `0.1.4` was published: its changelog entries shipped in `1.0.0-rc.1`. The package is experimental and fast moving: re-resolve every symbol and default below against the installed version's `src/index.ts`, `src/types.ts`, and `docs/api/` before asserting it. Anything under `docs/planning/` or `docs/research/` is a plan, not shipped API.
 
 ## Where behavior lives
 
@@ -8,15 +8,16 @@ Map checked on 2026-12-09 against zcashjs at the `v0.1.3` tag (npm `latest`) and
 | --- | --- |
 | Public exports and types | `src/index.ts`, `src/types.ts` |
 | Install, ESM/Node requirements | `docs/api/installation.md`, `package.json` (`engines`, `type`) |
-| Platform/storage constraints | `docs/api/platforms.md` |
+| Platform/storage/proving constraints | `docs/api/platforms.md` |
 | Networks, amounts, identifiers | `docs/api/networks-amounts.md`, `src/network-parameters.ts` |
 | Public/light client behavior | `docs/api/public-client.md`, `docs/api/light-client.md` |
-| Wallet open/defaults | `docs/api/wallet-runtime.md` |
+| Wallet open/defaults/storage encryption | `docs/api/wallet-runtime.md` |
 | Accounts, signers, mnemonics | `docs/api/accounts-signers.md` |
 | Sync semantics | `docs/api/sync.md` |
 | Proposals, send/shield, recovery | `docs/api/proposals.md`, `docs/api/send-shield.md`, `docs/api/operations.md` |
 | Signing, PCZT | `docs/api/signing.md` |
 | Errors, cancellation, cleanup | `docs/api/errors-lifecycle.md` |
+| SDK and database upgrades | `docs/api/upgrading.md` |
 | Security/privacy posture | `docs/api/security-privacy.md` |
 | Full method inventory | `docs/api/reference.md` |
 | Runnable examples | `docs/api/examples/*.ts`, `examples/browser/`, `examples/testnet/` |
@@ -25,76 +26,107 @@ The [API reference](https://zcashlabs.github.io/zcashjs/api/reference.html) grou
 
 ## Install and runtime
 
-- `npm install @zcashlabs/zcash.js` installs `0.1.3` (npm `latest`), engine-pinned to Node `22.23.4` (`package.json` `engines`; pinned since 0.1.1 for the Brotli security update). `npm install @zcashlabs/zcash.js@next` installs `1.0.0-rc.1`, whose `engines.node` is `^22.23.4 || ^24.22.1 || >=26.12.1`. ESM only (`"type": "module"`); TypeScript projects use `"module": "NodeNext"`.
-- At `0.1.3`, one package carries the wallet engine, workers, and local proving assets, with no separate runtime package, Rust toolchain, or post-install download. At `1.0.0-rc.1` this is the Node and browser baseline; React Native uses `@zcashlabs/zcash.js-native` and voting uses `@zcashlabs/zcash.js-voting`.
-- It is an **experimental prerelease**: assume any specific behavior below drifted until checked.
-- `1.0.0-rc.1` (npm `next`, 2026-12-01) is a release candidate. It adds the `@zcashlabs/zcash.js-native` package for React Native and the `@zcashlabs/zcash.js-voting` package, and changes some error codes (for example a damaged wallet file is `STORAGE_ERROR`, not `MIGRATION_REQUIRED`). Stored wallets created with a pre-NU7 preset fail to open with `NETWORK_MISMATCH` and must be restored from the mnemonic. The `main` branch is `1.0.0-rc.2` and unreleased, so do not advise installs from it.
+- `npm install @zcashlabs/zcash.js` installs `2.0.0` (npm `latest`). Its `package.json` engine range is Node `>=22.3.0`; the platform documentation recommends Node `22.23.4+`, `24.22.1+`, or `26.12.1+` and warns that older Node 22.3+ runs with a `ZCASHJS_NODE_SECURITY` warning. ESM only (`"type": "module"`); TypeScript Node projects use `"module": "NodeNext"`.
+- The v2.0.0 line is one package for Node and browsers. React Native additionally installs native coverage with exactly one package per platform: `@zcashlabs/zcash.js-native` or `@zcashlabs/zcash.js-native-voting` for both platforms, or the matching `-android` and/or `-ios` package; never install two packages for the same platform. All six native packages have npm `latest` `2.0.0` as of 2026-12-14. Only the SDK and `@zcashlabs/zcash.js-native` still have a `next` tag, and both point at the older `1.0.0-rc.1`. The v2.0.0 React Native documentation still says to use `next`; treat that as stale documentation and install the same explicit version for the SDK and every native package.
+- Sapling proving parameters are no longer inside the main SDK package. They are about 51 MB (`sapling-spend.params` plus `sapling-output.params`). Node downloads and caches them on first use. A browser fetches them on first use from a host the app names, because `download.z.cash` sends no CORS headers, or the app can supply them with `@zcashlabs/zcash.js-sapling-params` and `proving: packagedProving(saplingParams)`. React Native uses `downloadProvingParameters` with `nativeProving({ directory })` before its initial proof. Ironwood-only wallets never load them.
+- v2.0.0 migrates wallet operation storage forward in place. The migration keeps existing operations, bytes, and retry history, but it cannot be undone: an older SDK then fails with `MIGRATION_REQUIRED`. Migrating a wallet created by an earlier version is still documented as not yet qualified; test a copy before shipping an upgrade.
+- The React Native JavaScript bundle and native library must change together. An over-the-air update that changes the SDK without a matching native build can make installed wallets fail with `PROTOCOL_MISMATCH` and detail `NATIVE_REVISION_MISMATCH`.
 
 ## Storage and platforms
 
 | Environment | Storage | Transport | Notes |
 | --- | --- | --- | --- |
-| Node | `{ kind: 'node-filesystem', path }` | native gRPC (light), JSON-RPC (public) | Persistent storage is **Linux-only** via `/usr/bin/flock`; macOS/Windows are unqualified |
-| Browser (secure context) | `{ kind: 'browser-opfs', name }` | gRPC-Web + CORS (light), JSON-RPC + CORS (public) | Also needs `JSON.parse` reviver `context.source` and `AbortSignal.any` — WASM alone is not enough |
-| Any | `{ kind: 'memory' }` | — | Disposable; no restart recovery |
+| Node | `{ kind: 'node-filesystem', path }` | native gRPC (light), JSON-RPC (public) | Persistent storage is Linux-specific through `/usr/bin/flock`; macOS/Windows persistent storage is not qualified |
+| Browser (secure context) | `{ kind: 'browser-opfs', name }` | gRPC-Web + CORS (light), JSON-RPC + CORS (public) | OPFS storage can be encrypted with an application key; the complete live-browser send/receive round trip is not yet qualified |
+| React Native | `{ kind: 'native-filesystem', path }` | native gRPC over HTTP/2 in the native library | New Architecture, React Native 0.79+ or Expo SDK 53+; live testnet sync/send on a device is not yet qualified |
+| Any | `{ kind: 'memory' }` | - | Disposable; no restart recovery and no at-rest encryption |
 
-- Bundlers must emit the lazy WASM/worker/proving assets and the app must deploy them; the qualified consumer check is a Vite build with `assetsInlineLimit: 0` and a non-root base (`examples/browser/`).
-- One writer per database: a second owner gets `STORAGE_BUSY`. `memory` storage loses operation records at close.
-- Endpoint shorthand `createWalletClient(endpoint, {...})` defaults: mainnet unless `network` is passed; Ironwood-only spend/change (transparent inputs disallowed); 3+3 confirmations, no zero-conf shielding; ZIP-317 fee; expiry 80 blocks; proposal lock 20 blocks; shielding threshold 10,000 zatoshis; offline startup recovery. See `wallet-runtime.md` "Defaults" for the full table — confirm at the installed version.
+- Persistent Node, browser OPFS, and React Native storage can be encrypted at rest with an application-supplied 32-byte key. Opening with the wrong key or without a required key fails with `STORAGE_KEY_MISMATCH`.
+- Browser bundlers must emit the lazy WASM, worker, and any packaged proving assets and the app must deploy them. The qualified consumer check is a Vite build with `assetsInlineLimit: 0` and a non-root base (`examples/browser/`).
+- One writer per database: a second owner can fail with `STORAGE_BUSY`. `memory` storage loses operation records at close.
+- Endpoint shorthand `createWalletClient(endpoint, {...})` defaults: mainnet unless `network` is passed; Ironwood-only spend/change; 3 trusted plus 3 untrusted confirmations; no zero-conf shielding; ZIP-317 standard fee rule; expiry 80 blocks; proposal lock 20 blocks; shielding threshold 10,000 zatoshis; offline startup recovery. See `wallet-runtime.md` "Defaults" for the full table and confirm at the installed version.
 - Component form `createWalletClient({ network, light, storage, ... })`: omitting `broadcaster`/`transactionPolicy` leaves submission unconfigured; `light` alone gives scanning, not sending.
 
 ## Clients and transports
 
-- **Networks:** `defineNetwork()` selects mainnet; `'testnet'` explicit. Presets carry genesis hash + activation schedule through NU7 (mainnet 3543405, testnet 4465026) as version-2 parameter documents in `1.0.0-rc.1` (the changelog lists this change under `0.1.4`, which was never published). The `0.1.3` presets leave NU7 inactive, and a preset wallet or light client then fails with `NETWORK_MISMATCH` against any server past NU7 activation, so for Mainnet use `1.0.0-rc.1` or pass an explicit network document that includes `Nu7`; upgrades through NU6.3 match bundled `zcash_protocol` 0.10.6, which leaves NU7 unset. A wallet database created with an earlier preset fails to open with `NETWORK_MISMATCH` (see `CHANGELOG.md`). Mismatch fails rather than switching chains. Custom networks call `defineNetwork({ identity, genesisHash, ...encodeNetworkParameters(params) })`, with `encoding` plus every activation height Overwinter→Nu6_3, nondecreasing or `null`, all required; an explicit `Nu7` field selects version 2 of the document. `readGenesisHash(transport)` discovers genesis only; it does not authenticate the endpoint; for a known chain, supply the configured hash.
-- **Amounts/IDs:** `parseZec`/`formatZec` keep bigint zatoshis (1 ZEC = 10⁸); `txId`/`blockHash` validate display-order hex; `accountIndex`/`diversifierIndex` are typed validators. Pool names are `transparent`, `sapling`, `ironwood` — `orchard` is not selectable.
-- **Public client:** `createPublicClient(rpcUrl)` (30 s/attempt, two read attempts 500 ms apart, 4 MiB, label `public-rpc`) for `getTip`, `getBlock`/`getBlockHeader` (exactly one of `{height}`/`{hash}`), `getTransaction`, `getTransactionStatus`, `getUtxos` (transparent), tree/subtree reads, `watchTransaction`/`waitForTransaction`, `broadcastTransaction`. Credential-bearing URLs are rejected — use the `headers` callback.
-- **Light client:** `createLightClient(endpoint, { network })`: lazy handshake validating chain label, Sapling height, branch ID, genesis, protocol revision. Node gets native gRPC; browsers need gRPC-Web + CORS. Regtest accepts `regtest` or the BIP70 `test` label Zakura/Zaino send. React Native in `1.0.0-rc.1` also uses gRPC-Web, and streams need a streaming `fetch` implementation. Streams (`streamCompactBlocks`, `streamAddressTransactions`, `streamMempool`) are inclusive ranges; stop a long one with an `AbortController` or `break` the loop; never pull the same iterator concurrently.
-- **Transports:** `httpTransport(url, overrides)` is the JSON-RPC transport factory (renamed from `http`); `grpc(endpoint, opts)` is the lightwallet factory — native gRPC on Node, gRPC-Web in browsers. `@zcashlabs/zcash.js/grpc-node` additionally exports `createGrpcNodeTransport` for explicit Node byte-transport use.
-- **Status vocabulary:** tx status `notSeen|mempool|mined|offMainChain|unknown`; broadcast outcome `acknowledged|rejected|unknown`. `unknown` means the source cannot establish the result — it is neither success nor failure.
+- **Networks:** `defineNetwork()` selects mainnet; `'testnet'` explicit. v2.0.0 presets are version-3 parameter documents with NU7 at Mainnet 3,543,405 and Testnet 4,465,026, plus NU8 at Testnet 4,726,000. The same v2.0.0 Mainnet preset sets `Nu8: null`; that is a release-pinned SDK preset, not evidence about the ZIP 280 schedule. ZIP 280 now assigns Mainnet block 3,685,000, so do not rely on the v2.0.0 built-in Mainnet preset as proof of post-activation behavior. The SDK documentation says future upgrades require an updated SDK or an explicit matching network definition.
+- Upgrades through NU6.3 match the bundled `zcash_protocol` 0.10.6. NU7 uses deployed heights that crate leaves unset. Custom network parameters are canonical strict JSON documents: all fields through `Nu6_3` are required; an explicit `Nu7` selects version 2; an explicit `Nu8` requires `Nu7` and selects version 3. Omitted later upgrades remain inactive in the exact encoded bytes.
+- A custom schedule change is not a migration: opening an existing database under different bytes fails with `NETWORK_MISMATCH`. Built-in presets are the only exception. A version-2 built-in preset wallet can be rebound once to the exact version-3 preset on open, but the rebind is one-way. It is refused for cases including stored blocks at or above the newly added Testnet activation height, unexpected account birthdays, or a payment operation that is neither abandoned nor mined, apart from narrowly defined retained work that the new preset can still settle. Read `networks-amounts.md` before opening production wallets across this boundary.
+- **Amounts/IDs:** `parseZec`/`formatZec` keep bigint zatoshis (1 ZEC = 10^8); `txId`/`blockHash` validate display-order hex; `accountIndex`/`diversifierIndex` are typed validators. Pool names are `transparent`, `sapling`, and `ironwood`; `orchard` is not a selectable pool name.
+- **Public client:** `createPublicClient(rpcUrl)` for `getTip`, block/header reads, transaction status, transparent UTXOs, tree reads, transaction watches, and broadcast. Credential-bearing URLs are rejected; use the `headers` callback.
+- **Light client:** `createLightClient(endpoint, { network })`: lazy handshake validating chain label, Sapling height, branch ID, genesis, and protocol revision. Node uses native gRPC; browsers need gRPC-Web + CORS. React Native uses native gRPC over HTTP/2 by default and can use gRPC-Web with a supplied streaming `fetch`. Streams are inclusive ranges; stop a long one with an `AbortController` or `break` the loop; never pull the same iterator concurrently.
+- **Transports:** `httpTransport(url, overrides)` is the JSON-RPC transport factory; `grpc(endpoint, opts)` is the lightwallet factory. `@zcashlabs/zcash.js/grpc-node` additionally exports `createGrpcNodeTransport` for explicit Node byte-transport use.
+- **Status vocabulary:** tx status `notSeen|mempool|mined|offMainChain|unknown`; broadcast outcome `acknowledged|rejected|unknown`. `unknown` means the source cannot establish the result; it is neither success nor failure.
 - `createZcashClient({ public, light, wallet })` groups existing same-network clients without new state.
 
 ## Wallet lifecycle
 
-1. **Open** — storage is required; nothing silently becomes temporary. Opening does not generate a mnemonic, attach a signer, or start a scan.
-2. **Account** — `accounts.import({ mnemonic, accountIndex, birthday })` returns `{ account, signer }` with the signer **unattached**; `accounts.create({ mnemonic })` needs a synced wallet (`targetReached`) or returns `SYNC_REQUIRED`. `birthday: 'fullScan'` is explicit and expensive; `resolveBirthday({ light, firstScanHeight })` bounds it. The SDK never generates or backs up the phrase — the app owns UTF-8 mnemonic bytes end to end.
-3. **Signer** — `accounts.attachSigner` must reach `binding.state === 'ready'`. `accounts.restoreSigner` re-derives from the mnemonic against the stored index (`ACCOUNT_KEY_MISMATCH` on wrong material; view-only accounts reject `SIGNER_CAPABILITY_MISMATCH`; bundled baseline runtime only).
-4. **Sync** — explicit `wallet.sync({ signal })`; check `targetReached`. `watchSync` shares background progress; `getSyncStatus` reads locally. Source movement replans at most three times then returns retryable `SYNC_REQUIRED`.
-5. **Query** — `getBalance` (`amounts === null` means unavailable, not zero), `getHistory` (50/page default, 200 max, opaque cursor, `CURSOR_STALE` → restart), `getTransaction`, `listNotes`/`listUtxos` (`spendState: 'unspent'` is not a spendability verdict).
-6. **Receive** — `addresses.next` commits exposure before returning; `current` is a read; `at` exposes an exact index. Ironwood-only UAs match the default policy (`{ format: 'unified', transparent: 'omit', sapling: 'omit', ironwood: 'require' }`).
-7. **Close** — always `await wallet.close()`; dispose caller-owned signers, bindings, viewing handles, PCZT handles separately.
+1. **Open** - storage is required; nothing silently becomes temporary. Opening does not generate a mnemonic, attach a signer, or start a scan.
+2. **Account** - `accounts.import({ mnemonic, accountIndex, birthday })` returns `{ account, signer }` with the signer unattached; `accounts.create({ mnemonic })` needs a synced wallet (`targetReached`) or returns `SYNC_REQUIRED`. The SDK never generates or backs up the phrase; the app owns UTF-8 mnemonic bytes end to end.
+3. **Signer** - `accounts.attachSigner` must reach `binding.state === 'ready'`. `accounts.restoreSigner` re-derives from the mnemonic against the stored index (`ACCOUNT_KEY_MISMATCH` on wrong material; view-only accounts reject `SIGNER_CAPABILITY_MISMATCH`). Restoration is supported by the bundled baseline runtime; previously reviewed external baseline and threaded runtime artifacts reject `METHOD_NOT_SUPPORTED`.
+4. **Sync** - explicit `wallet.sync({ signal })`; check `targetReached`. `watchSync` shares background progress; `getSyncStatus` reads locally. Recovered legacy Orchard value appears in `amounts.total` and `amounts.unsupportedLegacy`, but v2.0.0 cannot spend or migrate it; do not treat total balance as spendable balance.
+5. **Query** - `getBalance` (`amounts === null` means unavailable, not zero), `getHistory` (opaque cursor, `CURSOR_STALE` means restart), `getTransaction`, `listNotes`/`listUtxos` (`spendState: 'unspent'` is not a spendability verdict).
+6. **Receive** - `addresses.next` commits exposure before returning; `current` is a read; `at` exposes an exact index. Ironwood-only UAs match the default policy.
+7. **Close** - always `await wallet.close()`; dispose caller-owned signers, bindings, viewing handles, and PCZT handles separately.
 
 ## Propose, send, shield, and recover
 
-- `wallet.propose({ accountId, to, amount, idempotencyKey })` binds inputs, outputs, fees, and consensus context — review it whole (a payment can be several transactions). `send({ proposal })` executes exactly what was reviewed. `operations.abandon` retires an unbuilt proposal; it cannot undo broadcast.
-- `wallet.send({ accountId, to, amount, idempotencyKey })` plans, executes, dispatches, and returns a `PendingPayment` — dispatch is not inclusion. Reuse one request ID per intended payment; conflicting reuse → `IDEMPOTENCY_CONFLICT`.
-- `pending.wait({ confirmations, timeoutMs, signal })` observes every required step; a timeout preserves `operationId`/payment state and does not cancel the payment. `wait` alone does not scan — drain `watchSync` concurrently (see `send-shield.md`'s helper).
+- `wallet.propose({ accountId, to, amount, idempotencyKey })` binds inputs, outputs, fees, and consensus context; review it whole. `send({ proposal })` executes exactly what was reviewed. `operations.abandon` retires an unbuilt proposal; it cannot undo broadcast.
+- `wallet.send({ accountId, to, amount, idempotencyKey })` plans, executes, dispatches, and returns a `PendingPayment`; dispatch is not inclusion. Reuse one request ID per intended payment; conflicting reuse fails with `IDEMPOTENCY_CONFLICT`.
+- `pending.wait({ confirmations, timeoutMs, signal })` observes every required step; a timeout preserves `operationId` and payment state and does not cancel the payment. `wait` alone does not scan; drain `watchSync` concurrently.
 - `wallet.shield` needs an explicit `transactionPolicy` admitting owned transparent inputs (`transparent: 'allow-owned'`, Ironwood change); the default policy rejects transparent inputs. `NOTHING_TO_SHIELD` is a real outcome, not a zero-value success.
-- **Recovery:** the database retains operations, exact finalized bytes, and attempts. `operations.list`/`get`/`resume` rediscover work after reopen; `resume` rehydrates without signing or broadcasting. Startup policy: `offline` (endpoint default), `online` (bounded pass — discloses recorded tx queries), or `online + rebroadcast` (retries only previously-dispatched exact bytes within limits). Inspect `wallet.recovery.lastError` and deferred counts.
-- **PCZT/external signing:** `build({ proposal })` → `wallet.pczt.export` → signer owns the exchange → `wallet.pczt.import` → `finalize` (stores bytes; does **not** submit) → `pending.broadcast()`. Local stages `build/prove/sign/finalize`; `createCustomSigner` for own signers (single-step only: `PCZT_MULTI_STEP_UNSUPPORTED`). Standalone `pczt` namespace: `parse/inspect/serialize/combine/redact` — parse needs the correct `ConsensusContext` from `getConsensusContext({ network, targetHeight })`; dispose every handle.
-- **Viewing without a wallet:** `accountFromViewingKey({ network, format: 'ufvk', encoded, enabledPools })`, `addresses.find/derive/decode/selectReceiver`, `viewing.toIncoming`/`export` (requires `acknowledge: 'discloses-viewing-authority'`). Wallet `viewOnly` imports are tracking-only and never upgrade to spending.
+- **Recovery:** the database retains operations, exact finalized bytes, and attempts. `operations.list`/`get`/`resume` rediscover work after reopen; `resume` rehydrates without signing or broadcasting. Startup policy: `offline`, `online`, or `online + rebroadcast` for only previously dispatched exact bytes within limits. Inspect `wallet.recovery.lastError` and deferred counts.
+- **PCZT/external signing:** export is bound to the reviewed proposal and review commitment. A mismatched request or reply fails `PCZT_ASSOCIATION_MISMATCH`. Finalizing stores bytes but does not submit; broadcast submits the exact stored bytes through the operations journal.
+- **Viewing without a wallet:** `accountFromViewingKey`, address decoding/selection, and viewing-key export are separate capabilities. Wallet `viewOnly` imports are tracking-only and never upgrade to spending.
+
+## NU8 and Bonsai payments
+
+From NU8, post-quantum v7 payments use the same `propose`, `send`, `broadcast`, `operations`, and recovery lifecycle as ordinary payments. Nothing is inferred: an ordinary payment stays a v6 payment unless explicit `funding` is passed.
+
+| `funding` | Inputs | Recipients |
+| --- | --- | --- |
+| omitted or `'policy'` | the configured transaction policy (v6) | ordinary addresses |
+| `'ironwood'` | the account's Ironwood notes | a Bonsai receiver only with `allowBonsaiRecipient: true` |
+| `'bonsai'` | the account's discovered Bonsai coins | Ironwood; Bonsai with `allowBonsaiRecipient`; legacy transparent with `allowTransparentRecipient` |
+
+Missing recipient consent fails `INVALID_ARGUMENT` with detail `RECIPIENT_CONSENT_REQUIRED`. `funding: 'ironwood'` to an ordinary address fails `UNSUPPORTED_POOL` with detail `UNSUPPORTED_ROUTE`. An ordinary proposal to a Bonsai-only recipient can fail `BONSAI_SEND_REQUIRED`. PQ payments in this API have one recipient and no memo. Bonsai and transparent receivers are publicly visible on chain, and the review must show the selected receiver and visibility.
+
+Bonsai discovery is opt-in. `sync({ bonsai: { accounts, discovery: 'public' } })` runs it for the named accounts. `getBalance({ accountId, bonsai: true })` adds a separate `bonsai` value with `coverage`; it is never included in `amounts.total`. `coverage: 'incomplete'` means discovery has not completed at the current state, not zero balance. `getHistory({ accountId, bonsai: true })` keeps Bonsai movements outside ordinary `items` so value is not counted twice. Before submission, the engine re-checks discovery and funding against the light server's index, which must report `pqTransparentSupport`.
+
+Bonsai funding signs with `bonsaiSigner` or externally through a PCZT v3 export/import flow. Exporting a request records exposure before returning it. `operations.abandon` on an exported request also needs `confirmNoExternalSignature: true`; a signed payment fails `ALREADY_SIGNED`. The v2.0.0 documentation says a single-Bonsai-input spend on the current engine pays at least 250,000 zatoshis, so small receipts can be unspendable after fees; always review the proposal fee. Treat that number as SDK behavior at this version, not a consensus constant.
+
+For key derivation, receiver shape, signing budgets, privacy, and evidence requirements, load [zcash-nu8-bonsai](../../zcash-nu8-bonsai/SKILL.md).
 
 ## Errors and lifecycle
 
-`isZcashError` narrows SDK failures; branch on `code` (messages are diagnostic text, not API). Retry-relevant codes: `SYNC_REQUIRED` (revalidate; if a payment exists, recover that operation), `STALE_PROPOSAL`, `SIGNER_REQUIRED`, `PROVING_MATERIAL_REQUIRED`, `STORAGE_BUSY`, `CURSOR_STALE`, `OBSERVATION_UNAVAILABLE`, `ABORTED`/`TIMEOUT` (inspect retained state before retrying), `RECOVERY_REQUIRED`. `ACCOUNT_BUSY`, `INVALID_AUTHORIZATION`, `REVIEW_MISMATCH` are reserved but not emitted by the bundled runtime. `retryable` is not permission to replay a whole payment.
+`isZcashError` narrows SDK failures; branch on `code` and `detail` (messages are diagnostic text, not API). Retry-relevant codes include `SYNC_REQUIRED`, `STALE_PROPOSAL`, `SIGNER_REQUIRED`, `PROVING_MATERIAL_REQUIRED`, `STORAGE_BUSY`, `CURSOR_STALE`, `OBSERVATION_UNAVAILABLE`, `ABORTED`/`TIMEOUT`, `RECOVERY_REQUIRED`, `MIGRATION_REQUIRED`, `PROTOCOL_MISMATCH`, `UNSUPPORTED_POOL`, and `INVALID_ARGUMENT`. `retryable` is not permission to replay a whole payment.
 
 ## Limits and security
 
-Explicitly unqualified or absent at v0.1.3 and v1.0.0-rc.1, so check `platforms.md` at your installed tag before promising: persistent storage outside Linux; historical database migration; the complete live-browser send/receive round trip; managed artifact hosting; a persistent secret vault; a database backup API; remote proving; hardware signer integration. Node filesystem storage can be encrypted at rest with an application-supplied key; OPFS and memory storage are not encrypted (`platforms.md`). React Native persistent storage (`native-filesystem`, rc.1 only) is a supported storage item, but live testnet sync and send on a device are not yet qualified. There is a documented closed-wallet `flock` backup procedure on Linux only (`operations.md`).
+Explicitly unqualified or absent at v2.0.0, so check `platforms.md` at your installed tag before promising: persistent Node storage outside Linux; migrating a wallet created by an earlier SDK version; the complete live-browser send/receive round trip; managed artifact hosting; a persistent secret vault; a database backup API; remote proving; concrete hardware signer integration; live testnet sync/send on a React Native device. There is a documented closed-wallet `flock` backup procedure on Linux only.
 
-Privacy posture: keep secrets out of URLs (rejected anyway), logs, telemetry, and browser bundles. Viewing keys, memos, PCZTs, and operation records are sensitive even when they can't spend. Address/UTXO lookups and broadcasts disclose interest to the endpoint; online recovery queries recorded transactions. Default UAs expose all supported receivers including transparent — request shielded receivers explicitly where linking matters. Exported PCZTs are sensitive data.
+Privacy posture: keep secrets out of URLs, logs, telemetry, and browser bundles. Viewing keys, memos, PCZTs, and operation records are sensitive even when they cannot spend. Address/UTXO lookups and broadcasts disclose interest to the endpoint; online recovery queries recorded transactions. Bonsai payments are transparent and publicly visible; do not describe them as shielded. Default UAs can expose transparent receivers; request shielded receivers explicitly where linking matters. Exported PCZTs are sensitive data.
 
 ## Review examples
 
-- "Send retried after crash paid twice" → the second call had a new `idempotencyKey`; the operations journal was ignored. Correct path: reopen, `operations.list`, `resume` the recorded `operationId`.
-- "Wallet opens but `send` needs a signer" → import returns an unattached signer; also check the app never generated a mnemonic to send (the SDK doesn't).
-- "Browser wallet can't fetch" → endpoint speaks native gRPC, not gRPC-Web, or CORS blocks the origin; also verify the bundler deployed the lazy asset directory.
-- "Regtest wallet won't handshake" → check the server's chain label (`regtest`/`test` accepted), Sapling height, branch ID, genesis match, and protocol revision.
-- "Balance shows funds, proposal fails" → spendable inputs ≠ displayed total: confirmations, freshness, pool policy, and fee all gate selection.
+- "Send retried after crash paid twice" means the second call had a new `idempotencyKey` or bypassed the operations journal. Correct path: reopen, `operations.list`, and resume the recorded `operationId`.
+- "Wallet opens but `send` needs a signer" means import returned an unattached signer; also check the app never generated a mnemonic to send, because the SDK does not.
+- "Browser wallet cannot fetch" means the endpoint speaks native gRPC rather than gRPC-Web, CORS blocks the origin, or the bundler did not deploy lazy assets.
+- "Mainnet wallet uses the v2.0.0 preset after NU8" is not evidence of correct NU8 behavior: that preset still has `Nu8: null`. Pin the network document and SDK release deliberately.
+- "Bonsai balance is zero" can be wrong because Bonsai is opt-in. Inspect `coverage` from `getBalance({ bonsai: true })` and the light server's `pqTransparentSupport` capability.
+- "A Bonsai receipt cannot be spent" can be a fee problem. Review the exact proposal and current engine fee rather than treating the displayed receipt as spendable.
 
 ## Sources
 
-Last verified: 2026-12-09.
+Last verified: 2026-12-14.
 
-- zcashjs `package.json` at `v0.1.3` (version 0.1.3, `engines.node` 22.23.4) and `v1.0.0-rc.1` (`engines.node` ^22.23.4 || ^24.22.1 || >=26.12.1), `CHANGELOG.md` `1.0.0-rc.1` and `0.1.4` sections
-- `docs/api/networks-amounts.md` at `v1.0.0-rc.1`: "activation schedules through NU7 (mainnet 3543405, testnet 4465026)"; at `v0.1.3` the presets include schedules through NU6.3 and leave NU7 inactive
-- `docs/api/wallet-runtime.md` "Defaults", `docs/api/platforms.md`
+- [zcashjs v2.0.0 changelog](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/CHANGELOG.md): NU8 Testnet presets, one payment lifecycle, operation storage, package split, and React Native changes
+- [zcashjs v2.0.0 package.json](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/package.json): version 2.0.0, ESM, Node engine range
+- [zcashjs v2.0.0 networks and amounts](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/docs/api/networks-amounts.md): version-3 presets, Testnet NU8 4726000, Mainnet `Nu8: null`, rebind rules
+- [zcashjs v2.0.0 platforms](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/docs/api/platforms.md): Node security versions, storage, encryption, proving parameters, React Native, current limits
+- [zcashjs v2.0.0 send and shield](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/docs/api/send-shield.md): Bonsai funding, consent, visibility, `pqTransparentSupport`, opt-in balance/history
+- [zcashjs v2.0.0 receive addresses](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/docs/api/receive-addresses.md): ordinary receiver defaults, Bonsai address issue, discovery, provisioning
+- [zcashjs v2.0.0 accounts and signers](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/docs/api/accounts-signers.md): restore behavior, unsupported legacy Orchard value
+- [zcashjs v2.0.0 wallet runtime](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/docs/api/wallet-runtime.md): defaults, storage, encryption
+- [zcashjs v2.0.0 upgrading](https://github.com/zcashlabs/zcashjs/blob/v2.0.0/docs/api/upgrading.md): forward-only migrations and React Native revision matching
+- npm registry metadata read on 2026-12-14: `@zcashlabs/zcash.js` `latest` 2.0.0 and `next` 1.0.0-rc.1
