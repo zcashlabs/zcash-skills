@@ -5,7 +5,7 @@ description: Use when constructing, signing, sending, retrying, or tracking Zcas
 
 # Zcash payments
 
-Resolve the network, transaction version, target height, receiver pool, and pinned wallet API first. For a JavaScript or TypeScript payment built on `@zcashlabs/zcash.js`, load [zcashjs](../zcashjs/SKILL.md) for its SDK surface.
+Resolve the network, transaction version, target height, receiver pool, and pinned wallet API first. For a JavaScript or TypeScript payment built on `@zcashlabs/zcash.js`, load [zcashjs](../zcashjs/SKILL.md) for its SDK surface. For a NU8 Bonsai or post-quantum receiver payment, load [zcash-nu8-bonsai](../zcash-nu8-bonsai/SKILL.md) before applying ordinary transparent-payment assumptions.
 
 For proposal, fee, or memo behavior, load [payment construction](references/payments.md#constructing-the-intended-payment). For broadcast, expiry, inclusion, or uncertain retries, load [transaction tracking](references/payments.md#following-the-same-transaction); for a lost response, load [the worked retry task](references/payments.md#worked-task-response-lost-after-a-successful-submission). Choose regression oracles from [evidence for a change](references/payments.md#evidence-for-a-change).
 
@@ -24,5 +24,6 @@ Treat a payment as a sequence of distinct states: intent, proposal, signed trans
 - A visible balance greater than the requested amount can still produce no valid proposal because available inputs, anchor, coinbase maturity, and fee are separate constraints.
 - A transaction expiring at height `N` can be mined in block `N`; test the boundary at `N+1` and check earlier inclusion before calling it lost.
 - Post-NU6.3, new shielded outputs go to the Ironwood pool. An Orchard-pool input can still be spent, but a request to *receive* into Orchard cannot be satisfied — check which pool the proposal actually targets.
+- A Bonsai output is transparent and publicly visible. It is not a shielded payment, carries no memo in the zcashjs v2 payment flow, and has input sizes and fee behavior that differ sharply from legacy P2PKH assumptions; keep ZIP 317 guidance, node policy, and wallet-engine behavior separate.
 
 Report proposal inputs and outputs, fee policy, exact txid, submission observation, inclusion height and hash, and wallet state after scanning. Distinguish each observation from the conclusion it supports.
