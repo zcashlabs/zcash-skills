@@ -1,6 +1,6 @@
 ---
 name: zcashskills
-description: Use when a request involves Zcash, ZEC, shielded transactions, Unified Addresses, zk-SNARK-based privacy pools (Sapling, Orchard, Ironwood), the Zakura node, light clients (lightwalletd/Zaino), Zallet, the librustzcash or zakura-* crates, or the Thus Spoke Zakura (ths) Regtest dev stack. Applies to building, testing, reviewing, or operating wallets, payments, nodes, indexers, integrations, and consensus-sensitive code.
+description: Use when a request involves Zcash, ZEC, shielded transactions, Unified Addresses, zk-SNARK-based privacy pools (Sapling, Orchard, Ironwood), the Zakura node, light clients (lightwalletd/Zaino), Zallet, the librustzcash or zakura-* crates, NU8 v7 transactions, Bonsai post-quantum transparent payments, or the Thus Spoke Zakura (ths) Regtest dev stack. Applies to building, testing, reviewing, or operating wallets, payments, nodes, indexers, integrations, and consensus-sensitive code.
 ---
 
 # zcashskills — the missing knowledge between AI agents and production Zcash.
@@ -8,10 +8,12 @@ description: Use when a request involves Zcash, ZEC, shielded transactions, Unif
 You are probably wrong about Zcash's current state. `zcashd` is deprecated and
 halted before NU6.3, ECC's Zcash team is now ZODL, Orchard is sealed (spend-only
 since NU6.3), shielded funds land in the **Ironwood** pool, and NU7 is live on
-Mainnet (height 3,543,405, 2026-11-06): 25-second blocks, only v5 and v6
-transactions, and Sprout funds unspendable. NU8, planned next, is a Draft ZIP
-with no activation height, so its post-quantum changes are not live. This file
-routes you to the correction you need.
+Mainnet (height 3,543,405, 2026-11-06): 25-second blocks, no v4 transactions,
+and Sprout funds unspendable. NU8 is active on public Testnet and scheduled on Mainnet, but it is not yet
+active on Mainnet: the Testnet activation height is 4,726,000, the scheduled Mainnet activation height is
+3,685,000, and ZIP 280 is still a Draft. v7 transactions join v5 and v6 under NU8, and
+Bonsai post-quantum transparent spending needs explicit consent and budgeted
+keys. This file routes you to the correction you need.
 
 ---
 
@@ -68,14 +70,26 @@ Consensus rules, activation boundaries, encodings, verification.
   (ZIP 218); a transaction signed before activation is invalid after it.
 - Test rule changes at `H-1`, `H`, `H+1`; use zcash-test-vectors for encodings.
 
+### [zcash-nu8-bonsai](skills/zcash-nu8-bonsai/SKILL.md)
+NU8 Bonsai post-quantum transparent spending.
+- Bonsai is transparent and publicly visible; it is not a shielded pool and not
+  proof that Zcash is quantum-safe.
+- In zcashjs v2, PQ payments have one recipient and no memo, recipient consent
+  is explicit, and signers must account for the applicable Bonsai budget.
+- A single-key input is 7,903 bytes and a signature is 7,812 bytes; do not use
+  legacy transparent size or fee assumptions.
+
 ### [zcashjs](skills/zcashjs/SKILL.md)
-The `@zcashlabs/zcash.js` TypeScript SDK for Node and browsers.
+The `@zcashlabs/zcash.js` TypeScript SDK for Node, browsers, and React Native.
 - Public/light clients never open a wallet; a wallet's queries are local
   scanned state.
-- A timed-out send is `unknown` — resume the recorded operation; do not
+- A timed-out send is `unknown`: resume the recorded operation; do not
   construct a replacement.
-- Persistent wallet storage is Linux-only today; browsers need gRPC-Web + CORS
-  plus deployed lazy WASM/worker/proving assets.
+- npm `latest` is 2.0.0. Its Testnet preset carries NU8 at block 4,726,000,
+  while its Mainnet preset still carries `Nu8: null`; do not treat that preset
+  as proof of Mainnet readiness.
+- Persistent Node wallet storage remains Linux-specific; browser OPFS storage
+  can be encrypted, but the live-browser send/receive round trip is not yet qualified.
 
 ### [sprout-rescue](skills/sprout-rescue/SKILL.md)
 Sprout holders after NU7, and the historical zcashd migration tool.
