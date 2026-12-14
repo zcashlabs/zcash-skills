@@ -690,6 +690,27 @@ class CheckFactsTests(unittest.TestCase):
             "nu63-branch-id": ("CONSENSUS_BRANCH_ID\n: 0x37A5165B\n", "0x37A5165B"),
             "nu63-mainnet-height": ("ACTIVATION_HEIGHT (NU6.3)\n: Testnet: 4134000\n: Mainnet: 3428143\n", "3428143"),
             "nu7-mainnet-height": ("ACTIVATION_HEIGHT (NU7)\n: Testnet: 4465026\n: Mainnet: 3543405\n", "3543405"),
+            "nu8-testnet-height": ("ACTIVATION_HEIGHT (NU8)\n: Testnet: 4726000\n: Mainnet: 3685000\n", "4726000"),
+            "nu8-mainnet-height": ("ACTIVATION_HEIGHT (NU8)\n: Testnet: 4726000\n: Mainnet: 3685000\n", "3685000"),
+            "nu8-testnet-protocol-version": ("MIN_NETWORK_PROTOCOL_VERSION (NU8)\n: Testnet: 170200\n: Mainnet: 170210\n", "170200"),
+            "nu8-mainnet-protocol-version": ("MIN_NETWORK_PROTOCOL_VERSION (NU8)\n: Testnet: 170200\n: Mainnet: 170210\n", "170210"),
+            "zip219-status": ("  Status: Draft\n", "Draft"),
+            "zip248-status": ("  Status: Draft\n", "Draft"),
+            "zip248-v7-version-group": ("Version group ID: ``0x8787A320`` for v7 transactions.\n", "0x8787A320"),
+            "zip248-v7-format": ("Abstract\n========\n\nThis ZIP proposes an encoding for v7 Zcash transactions that reduces\n", "This ZIP proposes an encoding for v7 Zcash transactions"),
+            "zip219-sapling-deposit-stop": ("* No new value can enter the *Sapling pool* after activation, from any\n  transaction version, including coinbase.\n", "No new value can enter the *Sapling pool* after activation, from any\n  transaction version, including coinbase."),
+            "zip317-statuses": ("  Status: [Revision 0] Active, [Revision 1: NU6.3] Active, [Revision 2] Proposed, [Revision 3: NU8] Draft\n", "[Revision 0] Active, [Revision 1: NU6.3] Active, [Revision 2] Proposed, [Revision 3: NU8] Draft"),
+            "zip239-status": ("  Status: Final\n", "Final"),
+            "zip374-status": ("  Status: [Revision 0] Draft\n", "[Revision 0] Draft"),
+            "zip273-status": ("  Status: Draft\n", "Draft"),
+            "zip274-status": ("  Status: Draft\n", "Draft"),
+            "zip333-status": ("  Status: Draft\n", "Draft"),
+            "zakura-release": ("## [Unreleased]\n\n## [1.10.0] - 2026-12-14\n", "1.10.0"),
+            "zakura-zcashd-sidecar": ("split-container deployments use the matching\n[zakuracore/zcashd:v1.4.0 image](https://hub.docker.com/r/zakuracore/zcashd/tags).\n", "zakuracore/zcashd:v1.4.0"),
+            "zcashjs-node-engine": ('{"engines":{"node":">=22.3.0"}}', ">=22.3.0"),
+            "zcashjs-node-security-floor": ("| Package imports | Node 22.23.4+, 24.22.1+ or 26.12.1+ |", "22.23.4"),
+            "zcashjs-mainnet-nu8-preset": ("the mainnet preset sets `Nu8: null` (inactive).", "Nu8: null"),
+            "zcashjs-protocol-crate": ("Upgrades through NU6.3 match the bundled `zcash_protocol` 0.10.6", "0.10.6"),
             "ths-workspace-version": ('[workspace]\nresolver = "2"\n\n[workspace.package]\nversion = "0.5.0"\n', "0.5.0"),
             "ths-rust-toolchain": ('[toolchain]\nchannel = "1.98.0"\n', "1.98.0"),
             "zakura-image": ('const ZAKURA_IMAGE: &str = "zakuracore/zakura:1.7.0";\n', "zakuracore/zakura:1.7.0"),
@@ -699,6 +720,33 @@ class CheckFactsTests(unittest.TestCase):
                 got = cf.upstream_value(facts[fid], fetch=lambda url, text=text: text)
                 self.assertEqual(got, want)
                 self.assertTrue(cf.agrees(facts[fid], got))
+
+    def test_nu8_stale_guard_matches_prechange_text_not_corrected_text(self):
+        fact = {f["id"]: f for f in cf.load_facts()}["nu8-stale-preactivation"]
+        stale_lines = [
+            "NU8 is a Draft ZIP (ZIP 280) with no activation height, and its post-quantum changes are plans.",
+            "NU8 is neither scheduled nor deployed.",
+            "ZIPs 273, 274 and 333 are open pull requests zcash/zips#1518, #1520, #1521.",
+            "See https://github.com/zcash/zips/pull/1518 for the draft receiver.",
+        ]
+        for line in stale_lines:
+            with self.subTest(line=line):
+                self.assertIsNotNone(re.search(fact["pattern"], line))
+
+        corrected_lines = [
+            "NU8 is active on public Testnet from block 4,726,000 but not yet on Mainnet.",
+            "Mainnet activation is scheduled at block 3,685,000 in Draft ZIP 280.",
+            "ZIPs 273, 274 and 333 are numbered Draft ZIPs in the zcash/zips index.",
+            "ZIP 273 is now a numbered Draft ZIP, not merely an open pull request.",
+        ]
+        for line in corrected_lines:
+            with self.subTest(line=line):
+                self.assertIsNone(re.search(fact["pattern"], line))
+
+        denied = "It is not true that NU8 has no activation height."
+        hit = re.search(fact["pattern"], denied)
+        self.assertIsNotNone(hit)
+        self.assertTrue(cf.negated(denied, hit.start(), hit.end()))
 
     def test_repo_oracles_are_all_allowlisted(self):
         for f in cf.load_facts():
