@@ -56,9 +56,19 @@ Five installer modes under the zcashd-compat profile (`--install-profile zcashd-
 | `docker-supervised` | One supervised container run |
 | `build-from-source` | Validates source trees and toolchains; prints build and start commands |
 
-The sidecar `zcashd` is a separate build with its own tags. Per `docs/zcashd-compat.md`, the v1.3.1 sidecar schedules Mainnet NU7 at height 3,543,405, v1.2.0 supports NU7 on Testnet only, and earlier sidecars do not support NU7. Check the pinned sidecar tag before trusting a compat deployment past NU7.
+The sidecar `zcashd` is a separate build with its own tags. In Zakura v1.10.0, `docs/zcashd-compat.md` says the embedded manifest pins the standalone Linux x86_64 sidecar from zcashd v1.4.0 by SHA-256, and split-container deployments use the matching `zakuracore/zcashd:v1.4.0` image. For Mainnet, upgrade both Zakura and the sidecar before NU8 activation at block 3,685,000; public Testnet activation at block 4,726,000 has already passed, so treat an older Testnet sidecar as already disconnected. The document says older sidecars lose their connection to Zakura at activation. An externally supplied `zcashd` binary must be updated separately.
 
 Do not imply shielded/Ironwood-era wallet features exist on the sidecar — the sidecar's wallet RPC is the legacy transparent + Sapling surface.
+
+## Release windows and NU8 readiness
+
+Zakura v1.10.0 was released on 2026-12-14. Its changelog says it schedules NU8 on Mainnet at height 3,685,000, advertises network protocol version 170210, uses Common 7.0.0-rc.1 with Bonsai 0.4.0-rc.3 for post-quantum transparent signatures, and ends Mainnet support after block 3,728,739. It accepts a Unified Address with a Bonsai receiver as `mining.miner_address`; from NU8 its block templates and internal miner can pay the reward as a v7 post-quantum output, while an address that also has an Orchard receiver is still paid through Ironwood unless that pool is rejected by policy. Before NU8, an address that can only be paid through its post-quantum receiver cannot build a template. Zakura's release tooling and end-of-support code describe upgrade warnings as starting about three days before the halt, while enforcement follows block height rather than wall-clock time.
+
+For public Testnet, v1.9.3 is the important correction floor: it changes the authorization commitment for v7 transactions spending transparent or post-quantum inputs. Nodes using the previous rule calculate a different block authorization root for blocks containing those spends. Do not characterize a pre-v1.9.3 Testnet node as following the corrected NU8 rules. The earlier v1.9.2 change is also wallet-critical: PQ outputs moved from SHA-256 script commitments to the ZIP 273 BLAKE2b-256 commitment, every PQ address changed, and outputs using the old SHA-256 commitment cannot be spent. Fund only newly generated receivers after checking the wallet and node release pair.
+
+Zakura v1.9.2 introduced database format 35 for the Future Dev and Legal Defense Fund lockbox. That format reuses the existing cache, but older Zakura versions cannot open it. Zebra's separate v8.0.0-rc.0 release moves its own state database from v29 to v30 without a resync and without downgrade support; direct database consumers such as Zaino and Zallet need coordinated upgrades. Do not conflate the two database formats or migration rules.
+
+Zebra 8.0.0-rc.1 says NU8 is already active on Testnet and fixes a critical v7 authorizing-data commitment bug from rc.0. It says rc.0 can reject the initial NU8 block containing a transparent or post-quantum input and follow a separate chain; Testnet nodes that ran Zebra 7.x or rc.0 past activation may need to delete Testnet state and resync. The Zebra rc line still stops on Mainnet after block 3,680,355 and no final Zebra 8.0.0 release was present when this was verified on 2026-12-14. Treat it as release-candidate guidance for public Testnet NU8, not settled Mainnet operating guidance.
 
 ## Pruning and snapshots
 
@@ -90,9 +100,9 @@ Downstream projects pin exact versions and may alias packages (e.g. `zcash_keys 
 
 ## Sources
 
-Last verified: 2026-12-09 (install modes, sidecar tags, release support windows).
+Last verified: 2026-12-14 (install modes, sidecar tags, release support windows, NU8 readiness).
 
 - `zakura-core/zakura` `README.md` (installer, Docker run, crates.io install)
-- `zakura-core/zakura` `docs/zcashd-compat.md` (mode table; "This release schedules Mainnet NU7 at height 3,543,405")
-- [Zakura v1.9.0 release notes](https://github.com/zakura-core/zakura/releases/tag/v1.9.0) (mandatory Mainnet halt) and [v1.9.1](https://github.com/zakura-core/zakura/releases/tag/v1.9.1)
-- [Zebra v7.3.0 release notes](https://github.com/ZcashFoundation/zebra/releases/tag/v7.3.0) (support-end block)
+- `zakura-core/zakura` `docs/zcashd-compat.md` at v1.10.0 (sidecar zcashd v1.4.0 pin and NU8 upgrade warning)
+- [Zakura v1.10.0 release notes](https://github.com/zakura-core/zakura/releases/tag/v1.10.0) (Mainnet NU8 height, protocol version, support window), [v1.9.3](https://github.com/zakura-core/zakura/releases/tag/v1.9.3) (v7 authorization correction), [v1.9.0](https://github.com/zakura-core/zakura/releases/tag/v1.9.0) (mandatory Mainnet halt), and the [release-notes README](https://github.com/zakura-core/zakura/blob/main/.github/release-notes/README.md) (warning lead)
+- [Zebra v8.0.0-rc.1 release notes](https://github.com/ZcashFoundation/zebra/releases/tag/v8.0.0-rc.1) (Testnet NU8 correction) and [v7.3.0 release notes](https://github.com/ZcashFoundation/zebra/releases/tag/v7.3.0) (support-end block)
