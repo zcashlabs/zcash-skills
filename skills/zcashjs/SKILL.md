@@ -5,9 +5,9 @@ description: Use when building, reviewing, or debugging JavaScript or TypeScript
 
 # Zcash JS
 
-Identify the installed package version and platform (Node, browser, or React Native) before asserting behavior. The public surface is the release's `src/index.ts`, and the docs under `docs/api/` describe it: cite the tag, not memory. The package is experimental; qualifying a claim means finding it in the current release, not in plans under `docs/planning` or `docs/research`.
+Identify the installed package version and platform (Node, browser, or React Native) before asserting behavior. The public surface is the release's `src/index.ts`, and the docs under `docs/api/` describe it: cite the exact version and source revision, not memory. The package is experimental; qualifying a claim means finding it in the current release, not in plans under `docs/planning` or `docs/research`.
 
-As of 2026-12-14, npm `latest` is `2.0.0` and npm `next` is still the older `1.0.0-rc.1`. v2.0.0 carries NU8 in its Testnet preset at block 4,726,000, while its Mainnet preset still carries `Nu8: null`. That SDK preset is release-pinned and is not proof of correct behavior after ZIP 280's scheduled Mainnet activation at block 3,685,000. Check [install and runtime](references/zcashjs.md#install-and-runtime) and the network rules before advising an install or upgrade.
+As of 2026-12-16, npm `latest` is `2.0.1` across the 12 zcashjs packages; npm `next` is still the older `1.0.0-rc.1` on the three packages that carry that tag. No GitHub v2.0.1 tag or release existed at verification, while the npm line matches the repository's 2.0.1 changelog and package manifests. Version 2.0.1 carries NU8 in its Testnet preset at block 4,726,000 and Mainnet preset at block 3,685,000. Its upgrade documentation says devices on 2.0.0 need 2.0.1 before Mainnet reaches that height. Check [install and runtime](references/zcashjs.md#install-and-runtime) and the network rules before advising an install or upgrade.
 
 Choose the client first: `createPublicClient` for JSON-RPC reads, `createLightClient` for lightwallet queries/streams, `createWalletClient` for local accounts, scanning, proposals, signing, and submission. Public and light clients never open a wallet; a wallet's queries read its own scanned state, not the chain.
 
@@ -20,8 +20,8 @@ For payment work, treat `propose`, review, `send`, and `pending.wait` as the uni
 1. Verify the SDK version, npm dist-tag if relevant, target network, endpoint protocol (JSON-RPC, gRPC, or gRPC-Web), and storage kind against the installed package.
 2. Follow one full call path in the SDK's own docs before writing code: client construction, request, observation, and error surface.
 3. For wallet flows, trace signer attachment, sync, proposal review, dispatch, and restart recovery through `accounts`, `operations`, and `pczt` before claiming a payment behavior.
-4. Confirm platform limits before telling the user something works: persistent Node storage remains Linux-specific, browser endpoints need gRPC-Web plus CORS and deployed lazy assets, React Native requires a matching native package, and live browser/device round trips remain unqualified in the v2.0.0 docs.
-5. For NU8, pin the network parameter document deliberately. Do not infer Mainnet NU8 behavior from v2.0.0's `Nu8: null` preset or Testnet support from a service merely being online.
+4. Confirm platform limits before telling the user something works: persistent Node storage remains Linux-specific, browser endpoints need gRPC-Web plus CORS and deployed lazy assets, React Native requires a matching native package, and live browser/device round trips remain unqualified in the 2.0.1 docs.
+5. For NU8, pin the network parameter document deliberately. Treat the 2.0.0 Mainnet `Nu8: null` preset as pre-upgrade state requiring the 2.0.1 rebind, not as current behavior, and do not infer Testnet support from a service merely being online.
 
 ## Review examples
 

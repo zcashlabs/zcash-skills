@@ -26,6 +26,6 @@ A controlled block source can establish wallet logic; a claim about the service'
 - A cursor that advances before wallet effects are durable can skip a note after restart. Test interruption on each side of the commit boundary with a retained store.
 - A transparent `startHeight` or page limit in a request does not establish a bounded backend query. Measure or inspect the selected service implementation.
 - Indexer version gaps are real: e.g. a Zaino release may lag a node's `valuePools` schema after a network upgrade (the `ironwood` pool field broke older Zaino against Zebra 6). Check the pair, not each component alone.
-- NU8 adds v7 transactions and Bonsai discovery requirements. Zebra rc state format v30 is one-way for direct database consumers, and zcashjs Bonsai funding requires a light server that reports `pqTransparentSupport`; online status alone is not support.
+- NU8 adds v7 transactions and Bonsai discovery requirements. Zebra v8 state format v30 is one-way for direct database consumers, and zcashjs Bonsai funding requires a light server that reports `pqTransparentSupport`; online status alone is not support.
 
 Report node, service, and wallet checkpoints separately, including hashes; state whether the test used a controlled source or the actual service. Local chain consistency does not establish that a remote service supplied the best chain.
