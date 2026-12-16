@@ -452,8 +452,8 @@ extract: ^## \[([0-9]+\.[0-9]+\.[0-9]+)\]
 id: zallet-unreleased-nu8-testnet
 value: Support for the NU8 testnet
 verified: 2026-12-16
-source: zcash/zallet main CHANGELOG Unreleased section
-upstream: https://raw.githubusercontent.com/zcash/zallet/main/CHANGELOG.md
+source: zcash/zallet CHANGELOG Unreleased section, pinned to main commit 38f19524 because a numbered release moves the entries out of that section
+upstream: https://raw.githubusercontent.com/zcash/zallet/38f1952480f5f2ad322594be820709e03e32f431/CHANGELOG.md
 coverage: ^## \[Unreleased\]\n[\s\S]*?(?=^## \[)
 extract: ^- (Support for the NU8 testnet)\.
 ```
@@ -543,7 +543,7 @@ extract: \[workspace\.package\]\nversion = "([^"]+)"
 ```facts
 id: zakura-wallet-rc-version
 value: 0.2.0-rc.7
-pattern: (?i)zakura[^\n]{0,80}wallet(?: library|-libraries)[^\n]{0,140}0\.2\.0-rc\.3
+pattern: (?i)zakura[^\n]{0,80}wallet(?: library|-libraries)[^\n]{0,140}0\.2\.0-rc\.[0-9]+
 verified: 2026-12-16
 source: zakura-core/wallet-libraries zakura-pczt package version; the other wallet library package manifests use the same release-candidate version at verification
 upstream: https://raw.githubusercontent.com/zakura-core/wallet-libraries/main/librustzcash/pczt/Cargo.toml
