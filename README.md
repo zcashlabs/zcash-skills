@@ -97,21 +97,21 @@ Primary references:
 - [zcash.github.io/ironwood](https://zcash.github.io/ironwood/) — the Ironwood
   pool book (NU6.3)
 
-Last verified: 2026-12-14, against these sources for the current-state claims
+Last verified: 2026-12-16, against these sources for the current-state claims
 above:
 
 - [zcash/zips README.rst](https://github.com/zcash/zips/blob/main/README.rst)
   "Settled Mainnet Network Upgrade", [ZIP 259](https://zips.z.cash/zip-0259)
   and [ZIP 2003](https://zips.z.cash/zip-2003): NU7 and Sprout
 - [ZIP 280](https://zips.z.cash/zip-0280) (Draft), [ZIP 248](https://zips.z.cash/zip-0248), [ZIP 273](https://zips.z.cash/zip-0273), [ZIP 274](https://zips.z.cash/zip-0274), [ZIP 333](https://zips.z.cash/zip-0333), and [ZIP 374](https://zips.z.cash/zip-0374): NU8 and post-quantum status
-- [zcashjs releases](https://github.com/zcashlabs/zcashjs/releases): v2.0.0; npm `latest`/`next` dist-tags were read with `npm view`
-- [Zebra v8.0.0-rc.1](https://github.com/ZcashFoundation/zebra/releases/tag/v8.0.0-rc.1) and [Zakura v1.10.0](https://github.com/zakura-core/zakura/releases/tag/v1.10.0): node release status
+- [zcashjs 2.0.1 changelog at commit 4610c63](https://github.com/zcashlabs/zcashjs/blob/4610c63c6d56186a5374ac14d339256052b2c32d/CHANGELOG.md); npm `latest`/`next` dist-tags were read with `npm view`, and no GitHub v2.0.1 release existed at verification
+- [Zebra v8.0.0](https://github.com/ZcashFoundation/zebra/releases/tag/v8.0.0), [Zakura v1.10.0](https://github.com/zakura-core/zakura/releases/tag/v1.10.0), and [Zakura v1.10.1 pre-release](https://github.com/zakura-core/zakura/releases/tag/v1.10.1): node release status
 - [zcashd end-of-life notice](https://zcash.github.io/zcash/user/end-of-life.html)
   and [zcashd deprecation page](https://z.cash/support/zcashd-deprecation/)
 - [Zallet book: Migrating from zcashd](https://zcash.github.io/zallet/zcashd/index.html)
 - [zodl.com/about](https://zodl.com/about/): ECC's team formed ZODL
 - [thus-spoke-zakura CHANGELOG](https://github.com/zcashlabs/thus-spoke-zakura/blob/main/CHANGELOG.md)
-  v0.5.0
+  v0.5.1
 
 ## License
 

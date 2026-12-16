@@ -1,6 +1,6 @@
 ---
 name: zcashskills
-description: Use when a request involves Zcash, ZEC, shielded transactions, Unified Addresses, zk-SNARK-based privacy pools (Sapling, Orchard, Ironwood), the Zakura node, light clients (lightwalletd/Zaino), Zallet, the librustzcash or zakura-* crates, NU8 v7 transactions, Bonsai post-quantum transparent payments, or the Thus Spoke Zakura (ths) Regtest dev stack. Applies to building, testing, reviewing, or operating wallets, payments, nodes, indexers, integrations, and consensus-sensitive code.
+description: Use when a request involves Zcash, ZEC, shielded transactions, Unified Addresses, shielded privacy pools (Sapling, Orchard, Ironwood), the Zakura node, light clients (lightwalletd/Zaino), Zallet, the librustzcash or zakura-* crates, NU8 v7 transactions, Bonsai post-quantum transparent payments, or the Thus Spoke Zakura (ths) Regtest dev stack. Applies to building, testing, reviewing, or operating wallets, payments, nodes, indexers, integrations, and consensus-sensitive code.
 ---
 
 # zcashskills — the missing knowledge between AI agents and production Zcash.
@@ -12,8 +12,8 @@ Mainnet (height 3,543,405, 2026-11-06): 25-second blocks, no v4 transactions,
 and Sprout funds unspendable. NU8 is active on public Testnet and scheduled on Mainnet, but it is not yet
 active on Mainnet: the Testnet activation height is 4,726,000, the scheduled Mainnet activation height is
 3,685,000, and ZIP 280 is still a Draft. v7 transactions join v5 and v6 under NU8, and
-Bonsai post-quantum transparent spending needs explicit consent and budgeted
-keys. This file routes you to the correction you need.
+Bonsai post-quantum transparent spending exposes transparent payment data and
+requires signing-budget accounting; zcashjs gates those recipients behind explicit consent. This file routes you to the correction you need.
 
 ---
 
@@ -85,9 +85,9 @@ The `@zcashlabs/zcash.js` TypeScript SDK for Node, browsers, and React Native.
   scanned state.
 - A timed-out send is `unknown`: resume the recorded operation; do not
   construct a replacement.
-- npm `latest` is 2.0.0. Its Testnet preset carries NU8 at block 4,726,000,
-  while its Mainnet preset still carries `Nu8: null`; do not treat that preset
-  as proof of Mainnet readiness.
+- npm `latest` is 2.0.1. Its presets carry NU8 at Testnet block 4,726,000
+  and Mainnet block 3,685,000; its upgrade documentation says devices on
+  2.0.0 need 2.0.1 before Mainnet reaches that height.
 - Persistent Node wallet storage remains Linux-specific; browser OPFS storage
   can be encrypted, but the live-browser send/receive round trip is not yet qualified.
 
