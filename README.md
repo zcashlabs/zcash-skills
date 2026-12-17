@@ -4,9 +4,9 @@ Agent skills for building on Zcash — the current stack, not your training data
 
 Zcash in 2026 is not the Zcash most models learned: `zcashd` is deprecated and
 halted, the Orchard pool was sealed at NU6.3 in favor of Ironwood, NU7 is live
-on Mainnet (25-second blocks, no v4 transactions, Sprout unspendable), NU8 is
-active on public Testnet from block 4,726,000, and ZIP 280 schedules Mainnet
-activation at block 3,685,000 while remaining a Draft. NU8 adds the v7
+on Mainnet (25-second blocks, no v4 transactions, Sprout unspendable), and NU8 is
+active on public Testnet from block 4,726,000 and on Mainnet from block
+3,685,000, while ZIP 280 remains a Draft. NU8 adds the v7
 transaction format, Bonsai post-quantum transparent spending, and a Sapling
 deposit stop; it does not make every wallet, indexer, or light-wallet service
 ready. The dev stack is Zakura + lightwalletd/Zaino + the
@@ -97,7 +97,7 @@ Primary references:
 - [zcash.github.io/ironwood](https://zcash.github.io/ironwood/) — the Ironwood
   pool book (NU6.3)
 
-Last verified: 2026-12-16, against these sources for the current-state claims
+Last verified: 2026-12-17, against these sources for the current-state claims
 above:
 
 - [zcash/zips README.rst](https://github.com/zcash/zips/blob/main/README.rst)

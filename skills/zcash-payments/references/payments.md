@@ -83,9 +83,9 @@ Assert the node saw at most the one transaction identity and that the wallet did
 
 ## Sources
 
-Last verified: 2026-12-16.
+Last verified: 2026-12-17.
 
-- [ZIP 317](https://zips.z.cash/zip-0317): Revision 0 and Revision 1 Active, Revision 2 Proposed; Revision 3 status differs between the index and the ZIP file as of 2026-12-16
+- [ZIP 317](https://zips.z.cash/zip-0317): Revision 0 and Revision 1 Active, Revision 2 Proposed; Revision 3 status differs between the index and the ZIP file as of 2026-12-17
 - [ZIP 2009](https://zips.z.cash/zip-2009) (Proposed), [ZIP 218](https://zips.z.cash/zip-0218) (Final): default expiry 120 blocks from NU7 activation
 - [ZIP 259](https://zips.z.cash/zip-0259) (Final): NU7 activated on Mainnet at height 3543405
 - [ZIP 273](https://zips.z.cash/zip-0273), [ZIP 248](https://zips.z.cash/zip-0248), [ZIP 2002](https://zips.z.cash/zip-2002), and [Zebra v8.0.0 release notes](https://github.com/ZcashFoundation/zebra/releases/tag/v8.0.0): NU8 v7 and post-quantum fee context

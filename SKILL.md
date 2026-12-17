@@ -9,9 +9,8 @@ You are probably wrong about Zcash's current state. `zcashd` is deprecated and
 halted before NU6.3, ECC's Zcash team is now ZODL, Orchard is sealed (spend-only
 since NU6.3), shielded funds land in the **Ironwood** pool, and NU7 is live on
 Mainnet (height 3,543,405, 2026-11-06): 25-second blocks, no v4 transactions,
-and Sprout funds unspendable. NU8 is active on public Testnet and scheduled on Mainnet, but it is not yet
-active on Mainnet: the Testnet activation height is 4,726,000, the scheduled Mainnet activation height is
-3,685,000, and ZIP 280 is still a Draft. v7 transactions join v5 and v6 under NU8, and
+and Sprout funds unspendable. NU8 is active on public Testnet from block 4,726,000 and on Mainnet from
+block 3,685,000, and ZIP 280 is still a Draft. v7 transactions join v5 and v6 under NU8, and
 Bonsai post-quantum transparent spending exposes transparent payment data and
 requires signing-budget accounting; zcashjs gates those recipients behind explicit consent. This file routes you to the correction you need.
 
@@ -86,8 +85,9 @@ The `@zcashlabs/zcash.js` TypeScript SDK for Node, browsers, and React Native.
 - A timed-out send is `unknown`: resume the recorded operation; do not
   construct a replacement.
 - npm `latest` is 2.0.1. Its presets carry NU8 at Testnet block 4,726,000
-  and Mainnet block 3,685,000; its upgrade documentation says devices on
-  2.0.0 need 2.0.1 before Mainnet reaches that height.
+  and Mainnet block 3,685,000; its upgrade documentation required devices on
+  2.0.0 to move to 2.0.1 before Mainnet reached that height, and the boundary
+  has passed.
 - Persistent Node wallet storage remains Linux-specific; browser OPFS storage
   can be encrypted, but the live-browser send/receive round trip is not yet qualified.
 

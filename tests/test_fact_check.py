@@ -709,22 +709,23 @@ class CheckFactsTests(unittest.TestCase):
             "zakura-zcashd-sidecar": ("split-container deployments use the matching\n[zakuracore/zcashd:v1.4.0 image](https://hub.docker.com/r/zakuracore/zcashd/tags).\n", "zakuracore/zcashd:v1.4.0"),
             "zakura-zcashd-sidecar-prerelease": ("split-container deployments use the matching\n[zakuracore/zcashd:v1.4.1 image](https://hub.docker.com/r/zakuracore/zcashd/tags).\n", "zakuracore/zcashd:v1.4.1"),
             "lightwalletd-release": ("# Changelog\n\n## [0.7.0] - 2026-12-15\n", "0.7.0"),
-            "zinder-release": ("## [0.42.0] - 2026-12-15\n", "0.42.0"),
-            "zallet-unreleased-nu8-testnet": ("## [Unreleased]\n\n### Added\n\n- Support for the NU8 testnet. Zallet follows NU8 on Testnet.\n\n## [0.1.0-beta.4] - 2026-11-01\n", "Support for the NU8 testnet"),
+            "zinder-release": ("## [0.43.0] - 2026-12-16\n", "0.43.0"),
+            "zallet-release": ("## [Unreleased]\n\n## [0.1.0-beta.5] - 2026-12-17\n", "0.1.0-beta.5"),
+            "zebra-release": ("## [Zebra 8.0.1](https://github.com/ZcashFoundation/zebra/releases/tag/v8.0.1) - 2026-12-16\n", "8.0.1"),
             "zcashjs-node-engine": ('{"engines":{"node":">=22.3.0"}}', ">=22.3.0"),
             "zcashjs-node-security-floor": ("| Package imports | Node 22.23.4+, 24.22.1+ or 26.12.1+ |", "22.23.4"),
             "zcashjs-mainnet-nu8-preset": ("the built-in mainnet preset now carries `Nu8: 3685000`.", "Nu8: 3685000"),
             "zcashjs-protocol-crate": ("Upgrades through NU6.3 match the bundled `zcash_protocol` 0.10.6", "0.10.6"),
-            "librustzcash-protocol-release": ("## [Unreleased]\n\n## [0.12.0] - 2026-12-13\n", "0.12.0"),
-            "librustzcash-primitives-release": ("## [Unreleased]\n\n## [0.32.0] - 2026-12-14\n", "0.32.0"),
-            "librustzcash-transparent-release": ("## [Unreleased]\n\n## [0.13.0] - 2026-12-14\n", "0.13.0"),
-            "librustzcash-address-release": ("## [Unreleased]\n\n## [0.15.0] - 2026-12-14\n", "0.15.0"),
-            "librustzcash-keys-release": ("## [Unreleased]\n\n## [0.18.0] - 2026-12-14\n", "0.18.0"),
-            "librustzcash-client-backend-release": ("## [Unreleased]\n\n## [0.25.0] - 2026-10-21\n", "0.25.0"),
-            "librustzcash-client-sqlite-release": ("## [Unreleased]\n\n## [0.23.0] - 2026-10-21\n", "0.23.0"),
-            "librustzcash-pczt-release": ("## [Unreleased]\n\n## [0.10.0] - 2026-10-21\n", "0.10.0"),
+            "librustzcash-protocol-release": ("## [Unreleased]\n\n## [0.12.1] - 2026-12-16\n", "0.12.1"),
+            "librustzcash-primitives-release": ("## [Unreleased]\n\n## [0.32.1] - 2026-12-16\n", "0.32.1"),
+            "librustzcash-transparent-release": ("## [Unreleased]\n\n## [0.13.1] - 2026-12-16\n", "0.13.1"),
+            "librustzcash-address-release": ("## [Unreleased]\n\n## [0.15.1] - 2026-12-16\n", "0.15.1"),
+            "librustzcash-keys-release": ("## [Unreleased]\n\n## [0.18.1] - 2026-12-16\n", "0.18.1"),
+            "librustzcash-client-backend-release": ("## [Unreleased]\n\n## [0.26.0] - 2026-12-16\n", "0.26.0"),
+            "librustzcash-client-sqlite-release": ("## [Unreleased]\n\n## [0.24.0] - 2026-12-16\n", "0.24.0"),
+            "librustzcash-pczt-release": ("## [Unreleased]\n\n## [0.11.0] - 2026-12-16\n", "0.11.0"),
             "zakura-common-version": ('[workspace.package]\nversion = "7.0.0"\n', "7.0.0"),
-            "zakura-wallet-rc-version": ('[package]\nname = "zakura-pczt"\nversion = "0.2.0-rc.7"\n', "0.2.0-rc.7"),
+            "zakura-wallet-rc-version": ('[package]\nname = "zakura-pczt"\nversion = "0.2.0-rc.8"\n', "0.2.0-rc.8"),
             "ths-workspace-version": ('[workspace]\nresolver = "2"\n\n[workspace.package]\nversion = "0.5.1"\n', "0.5.1"),
             "ths-rust-toolchain": ('[toolchain]\nchannel = "1.98.0"\n', "1.98.0"),
             "zakura-image": ('const ZAKURA_IMAGE: &str = "zakuracore/zakura:1.7.0";\n', "zakuracore/zakura:1.7.0"),
@@ -761,6 +762,27 @@ class CheckFactsTests(unittest.TestCase):
         hit = re.search(fact["pattern"], denied)
         self.assertIsNotNone(hit)
         self.assertTrue(cf.negated(denied, hit.start(), hit.end()))
+
+    def test_nu8_scheduled_mainnet_guard_matches_preactivation_text_not_current_text(self):
+        fact = {f["id"]: f for f in cf.load_facts()}["nu8-stale-scheduled-mainnet"]
+        stale_lines = [
+            "NU8 is active on public Testnet but not yet on Mainnet.",
+            "NU8 is active on public Testnet and scheduled on Mainnet, but it is not yet active on Mainnet.",
+            "Mainnet activation is scheduled at block 3,685,000 in Draft ZIP 280.",
+        ]
+        for line in stale_lines:
+            with self.subTest(line=line):
+                self.assertIsNotNone(re.search(fact["pattern"], line))
+
+        corrected_lines = [
+            "NU8 is active on public Testnet from block 4,726,000 and on Mainnet from block 3,685,000.",
+            "NU8 activated on Mainnet at block 3,685,000.",
+            "Zebra v8.0.0 schedules Mainnet NU8 at block 3,685,000.",
+            "Its changelog says it schedules NU8 on Mainnet at height 3,685,000.",
+        ]
+        for line in corrected_lines:
+            with self.subTest(line=line):
+                self.assertIsNone(re.search(fact["pattern"], line))
 
     def test_repo_oracles_are_all_allowlisted(self):
         for f in cf.load_facts():
