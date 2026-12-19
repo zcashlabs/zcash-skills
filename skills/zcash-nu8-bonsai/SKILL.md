@@ -36,6 +36,6 @@ Load [the NU8 and Bonsai reference](references/nu8-bonsai.md) before implementin
 - A small Bonsai receipt can be economically unspendable because the input is large. In zcashjs 2.0.1 documentation, a one-input Bonsai-to-Bonsai spend with change quotes 250,000 zatoshis; inspect the actual proposal rather than memorizing that implementation figure.
 - `coverage: 'incomplete'` or an absent Bonsai balance means discovery state is unknown, not zero. Check whether the light server reports `pqTransparentSupport` and whether provisioning and rediscovery completed.
 - An exported PCZT may already have been signed elsewhere. Abandoning that operation in zcashjs requires explicit `confirmNoExternalSignature: true`; a signed operation cannot be cancelled as unsigned work.
-- ZIP 280 remains a Draft and no post-quantum shielded pool is deployed. Do not turn Testnet activation, a Mainnet schedule, a release candidate, or a research prototype into a claim that Zcash is quantum-safe.
+- ZIP 280 remains a Draft and no post-quantum shielded pool is deployed. Do not turn network activation, a release candidate, or a research prototype into a claim that Zcash is quantum-safe.
 
 Report exact evidence: chain and height, node/service versions and capabilities, receiver type, funding route, reviewed recipient value and fee, key profile and budget accounting, operation id or PCZT association, submission observation, inclusion evidence, and post-scan wallet state.

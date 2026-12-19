@@ -55,7 +55,7 @@ Deployed changes:
 
 ## NU8 and post-quantum work
 
-Verified against the zcash/zips sources on 2026-12-16: **NU8 is active on public Testnet and scheduled on Mainnet, but it is not yet active on Mainnet.** [ZIP 280](https://zips.z.cash/zip-0280), "Deployment of the NU8 Network Upgrade", is still a Draft created on 2026-12-04. It sets Testnet activation at block 4,726,000 and Mainnet activation at block 3,685,000. Do not call NU8 settled or Final: the [ZIPs README](https://github.com/zcash/zips/blob/main/README.rst) still names NU7, activated on Mainnet at height 3,543,405, as the most recent settled Mainnet upgrade. Re-read ZIP 280 before relying on a boundary, because a Draft can still be revised.
+Verified against the zcash/zips sources on 2026-12-17: **NU8 is active on public Testnet from block 4,726,000 and on Mainnet from block 3,685,000.** [ZIP 280](https://zips.z.cash/zip-0280), "Deployment of the NU8 Network Upgrade", is still a Draft created on 2026-12-04. It sets Testnet activation at block 4,726,000 and Mainnet activation at block 3,685,000. Do not call NU8 settled or Final: the [ZIPs README](https://github.com/zcash/zips/blob/main/README.rst) still names NU7, activated on Mainnet at height 3,543,405, as the most recent settled Mainnet upgrade. Re-read ZIP 280 before relying on a boundary, because a Draft can still be revised.
 
 ZIP 280 gives consensus branch ID `0x42E13092` and minimum network protocol versions 170200 on Testnet and 170210 on Mainnet. It describes NU8 as limited to immediate post-quantum mitigations, disabling new value into Sapling, and laying groundwork for a post-quantum shielded pool.
 
@@ -82,23 +82,23 @@ ZIP 333 defines derivation of post-quantum transparent keys and destinations. ZI
 
 ### Sapling migration pressure
 
-[ZIP 219](https://zips.z.cash/zip-0219) disables new value entering the Sapling chain value pool from NU8. Sapling value can still leave the pool or move between Sapling notes; coinbase transactions may no longer contain Sapling outputs. This is an operational migration deadline, not a loss of spendability. In the ZIP's analyzed 30-day window ending at height 3,532,124, mining pools that shielded coinbase into Sapling mined about 72% of blocks. In the same window, Zcash Community Grants funding-stream sweeps were 32 transactions totaling about 4,000 ZEC. The ZIP calls out both uses as needing a move to Ironwood before activation. Wallets must not create a transaction that mixes a Sapling output with inputs from outside the Sapling pool, even when the value balance would satisfy consensus, and they should stop creating new Unified Addresses with Sapling receivers.
+[ZIP 219](https://zips.z.cash/zip-0219) disables new value entering the Sapling chain value pool from NU8. Sapling value can still leave the pool or move between Sapling notes; coinbase transactions may no longer contain Sapling outputs. This is an operational migration deadline, not a loss of spendability. In the ZIP's analyzed 30-day window ending at height 3,532,124, mining pools that shielded coinbase into Sapling mined about 72% of blocks. In the same window, Zcash Community Grants funding-stream sweeps were 32 transactions totaling about 4,000 ZEC. The ZIP calls out both uses as needing a move to Ironwood before activation, which has now passed on both public networks: the deposit and coinbase restrictions are live consensus rules, not an upcoming deadline. Wallets must not create a transaction that mixes a Sapling output with inputs from outside the Sapling pool, even when the value balance would satisfy consensus, and they should stop creating new Unified Addresses with Sapling receivers.
 
 ### ZIP 317 Revision 3
 
-ZIP 317 remains wallet fee guidance, not a consensus validity rule. Revision 2 is Proposed and reduces `marginal_fee` to 1,000 zatoshis per logical action while retaining `grace_actions = 2`. The zcash/zips index marks Revision 3 as Proposed, but the `zip-0317.rst` file itself marks Revision 3 as Draft; treat that as an upstream status inconsistency and pin the exact file revision before implementing. Revision 3 applies to all transaction versions from NU8 activation. It raises `p2pkh_standard_input_size` from 150 to 160 bytes. For v7, the transparent input term is `ceiling((5T + P) / 800)`, where `T` is the encoded legacy transparent input effecting and authorizing bytes including `sighashInfo`, and `P` is the encoded PQ input bytes. The transparent bundle count fields are excluded. The output term uses the size of the `tx_out` field in the transparent bundle effecting data plus 42 bytes per PQ output; without a transparent bundle, `T`, `P`, and the output-size input are zero. On that weighting, ZIP 273 calculates that a 7,903-byte single-key Bonsai input counts as ten input actions. Do not confuse this with node-specific mempool policy: Zebra v8.0.0 says its implementation counts one logical action per 800 bytes of post-quantum input data and reduces the single-key post-quantum spend minimum to 4,000 zatoshis.
+ZIP 317 remains wallet fee guidance, not a consensus validity rule. Revision 2 is Proposed and reduces `marginal_fee` to 1,000 zatoshis per logical action while retaining `grace_actions = 2`. The zcash/zips index marks Revision 3 as Proposed, but the `zip-0317.rst` file itself marks Revision 3 as Draft; treat that as an upstream status inconsistency and pin the exact file revision before implementing. Revision 3 applies to all transaction versions from NU8 activation. It raises `p2pkh_standard_input_size` from 150 to 160 bytes. For v7, the transparent input term is `ceiling((5T + P) / 800)`, where `T` is the encoded legacy transparent input effecting and authorizing bytes including `sighashInfo`, and `P` is the encoded PQ input bytes. The transparent bundle count fields are excluded. The output term uses the size of the `tx_out` field in the transparent bundle effecting data plus 42 bytes per PQ output; without a transparent bundle, `T`, `P`, and the output-size input are zero. On that weighting, ZIP 273 calculates that a 7,903-byte single-key Bonsai input counts as ten input actions. Do not confuse this with node-specific mempool policy: the Zebra v8.0.0 release notes say its implementation counts one logical action per 800 bytes of post-quantum input data and reduces the single-key post-quantum spend minimum to 4,000 zatoshis.
 
 ### Post-quantum status
 
 - **Live:** [ZIP 2005](https://zips.z.cash/zip-2005) is Final and quantum-recoverable note plaintexts are live in the Ironwood pool from NU6.3. The ZIP says this does not by itself make the protocol secure against quantum adversaries; it prepares a recovery protocol if existing shielded protocols had to be disabled.
-- **Active or scheduled, but still Draft:** the NU8 items above. They are active on public Testnet and scheduled on Mainnet, but their ZIP text is not Final.
+- **Active, but still Draft:** the NU8 items above. They are active on public Testnet and Mainnet, but their ZIP text is not Final.
 - **Research only:** post-quantum shielded protocol designs collected in [zcash/pqzcash](https://github.com/zcash/pqzcash). Its README says no decision has been taken to adopt any of them.
 
 What to do with this:
 
-- Say that NU8 is active on Testnet at block 4,726,000 and that Mainnet activation is scheduled at block 3,685,000. Do not say it is already active on Mainnet, Final, settled, or evidence that Zcash is quantum-safe.
+- Say that NU8 is active on Testnet at block 4,726,000 and on Mainnet at block 3,685,000. Do not say it is Final, settled, or evidence that Zcash is quantum-safe.
 - Do not infer broad wallet or service readiness from consensus activation. Test the pinned node, indexer, light-wallet server, SDK, and wallet release together.
-- Transaction parsers and indexers need v7 support for Testnet now and before Mainnet activation, but should pin the exact Draft text and implementation release rather than copying bytes into undocumented constants.
+- Transaction parsers and indexers need v7 support on both public networks now, but should pin the exact Draft text and implementation release rather than copying bytes into undocumented constants.
 - For recipient consent, key derivation, signature budgets, address handling, and payment evidence, load [zcash-nu8-bonsai](../../zcash-nu8-bonsai/SKILL.md).
 - Block spacing stays 25 seconds. [ZIP 223](https://zips.z.cash/zip-0223) is a Draft proposal for 20 seconds and ZIP 280 does not list it.
 
@@ -139,7 +139,7 @@ For a network-upgrade test, take the activated height `H` from the selected netw
 
 ## Sources
 
-Last verified: 2026-12-16.
+Last verified: 2026-12-17.
 
 - [ZIP 259](https://zips.z.cash/zip-0259) (Final): NU7 constants, Mainnet 3543405, Testnet 4465026, `NSM_REISSUANCE_HEIGHT`
 - [zcash/zips README.rst](https://github.com/zcash/zips/blob/main/README.rst): "Settled Mainnet Network Upgrade" (NU7, November 6, 2026, 02:34 UTC)
